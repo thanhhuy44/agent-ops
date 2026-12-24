@@ -1,0 +1,227 @@
+# agent-ops — TASK.md
+
+> **For agentic workers:** Read `AGENTS.md` (source of truth) and this file in order. One task = one deliverable + one Gate. Write the failing test first, implement, pass, run the Gate, then tick the task and record real evidence. Do not build Non-goals.
+
+**Goal:** Ship a public, deployed multi-workspace operations console where AI agents report runs/tool calls, humans approve risky actions, and eval suites flag regressions against a baseline.
+
+**Architecture:** TanStack Start thin routes + feature modules over oRPC procedures and Drizzle/Postgres; agents authenticate with SHA-256-hashed API keys at `/api/v1`; eval runs execute synchronously under DB-enforced single-flight.
+
+**Tech Stack:** TanStack Start/Router/Query, React 19, TypeScript strict, oRPC, Drizzle ORM + PostgreSQL 16, better-auth, shadcn/ui (Base UI), Tailwind CSS v4, react-hook-form + zod, Vitest + Testing Library + Playwright, Bun.
+
+**Spec:** `AGENTS.md` (archived copy: `docs/superpowers/specs/2026-12-24-agent-ops-design.md`).
+
+**Global Constraints:** `bun`/`bunx` only · no Redis, no new runtime deps beyond template + `@playwright/test` dev · Postgres 16 · UUID PKs via `crypto.randomUUID()` · timestamptz UTC · body ≤256 KB, page size ≤100 · arrow functions only, explicit types, no `any` · every feature UI change has context-mocked tests · no `any` in tests/code · no fabricated metrics · no `.env*` commits · `/healthz` returns `{ ok: true }`.
+
+**Review Focus (highest-risk inputs, each pinned to a task):**
+- API key leaks or works after rotation → TASK-1.2/1.3: assert only hash+prefix stored and rotated key returns `401 invalid_api_key`.
+- Cross-workspace ID tampering (run/approval/eval from another workspace) → TASK-0.3/1.3/1.5/2.3: assert `404 not_found`.
+- Concurrent approval decisions and lazy expiry race → TASK-1.5: one `200`, one `409 approval_not_pending`; expiry audit written once.
+- Eval determinism vs seeded regression badge → TASK-2.2/2.3/3.2: fresh seeded suite = 4/4 matches baseline; seeded historical run = 3/4 `-25.0pp` Regression; concurrent run = `409 eval_in_progress`.
+- Demo drift (expired approvals, mutated evals) → TASK-3.1: `demo:reset` restores 2 pending approvals + baseline/regressed runs, touching only `SEED_DEMO_EMAIL`.
+
+## Summary
+
+| Phase | Theme | Tasks | Status |
+| --- | --- | --- | --- |
+| 0 | Foundation, workspaces, shell | 0.1–0.4 | 0/4 |
+| 1 | Agents, ingestion API, runs, approvals | 1.1–1.8 | 0/8 |
+| 2 | Evals | 2.1–2.5 | 0/5 |
+| 3 | Seed, e2e, deploy, README | 3.1–3.3 | 0/3 |
+
+Legend: `[ ]` todo, `[~]` in progress, `[x]` done (Gate passed + evidence recorded).
+
+---
+
+## Phase 0 — Foundation
+
+### [ ] TASK-0.1 — Project foundation, tooling, health check
+
+- **Depends:** none · **Spec:** AGENTS.md §5, §14
+- **Files:** Modify `package.json` (name `agent-ops`, add `typecheck`: `tsc --noEmit`, `test:e2e`: `playwright test`, `db:seed`: `bun src/db/seed.ts`, `demo:reset`: `bun src/db/demo-reset.ts`), `src/env.ts`, `.env.example`, `src/routes/index.tsx` (short product pitch). Create `.github/workflows/ci.yml` (postgres:16 service), `src/routes/healthz.ts`, `src/lib/health/__test__/health.test.ts`, `playwright.config.ts` (add `@playwright/test` dev dep). Delete `src/features/todo/`, `src/routes/_authenicated/todos/index.tsx`, `src/orpc/router/todo.ts`, `src/orpc/router/__test__/todo.test.ts`, `src/db/schema/todo.ts`; remove todo exports from `src/orpc/router/index.ts`, `src/db/schema/index.ts`, `src/db/schema/relations.ts`; delete `drizzle/*` and regenerate clean baseline migration.
+- **Deliverable:** no demo todo; env validation for `EVAL_PROVIDER/EVAL_BASE_URL/EVAL_API_KEY/EVAL_MODEL/EVAL_TIMEOUT_MS` and `SEED_DEMO_*`; `/healthz` → 200 `{ ok: true }` after `SELECT 1` (500 on failure); CI = frozen install, lint, typecheck, test, build.
+- **Steps:** [ ] write failing health test → [ ] run test (FAIL) → [ ] implement + cleanup + CI → [ ] run `bun run lint && bun run typecheck && bun run test && bun run build` (PASS) → [ ] commit `chore: foundation, healthz and CI`
+- **Gate:** 4 commands above exit 0; `/healthz` returns `{ ok: true }` against local Postgres.
+- **Evidence:** <!-- paste real outputs -->
+
+### [ ] TASK-0.2 — Workspace, membership, invite, audit schema
+
+- **Depends:** 0.1 · **Spec:** AGENTS.md §6
+- **Files:** Create `src/db/schema/workspace.ts`, `workspace-member.ts`, `workspace-invite.ts`, `audit-log.ts`, `src/db/schema/__test__/enums.test.ts`; modify `src/db/schema/index.ts`, `relations.ts`; generate migration.
+- **Deliverable:** `workspaces`, `workspace_members` (PK composite, role enum `owner|admin|member`), `workspace_invites` (`tokenHash` unique), `audit_logs` (action/target/actor/metadata); indexes per §6; migration applied.
+- **Steps:** [ ] write failing enum/index test → [ ] FAIL → [ ] implement schema + migration → [ ] `bun run db:generate && bun run db:migrate && bun run test` PASS → [ ] commit `feat(db): workspace, membership, invites and audit tables`
+- **Gate:** migration applies clean on fresh Postgres; all tests pass.
+- **Evidence:** <!-- paste real outputs -->
+
+### [ ] TASK-0.3 — Workspace lifecycle, invites, roles, audit writer
+
+- **Depends:** 0.2 · **Spec:** AGENTS.md §6, §8, §11
+- **Files:** Create `src/lib/authz/workspace.ts`, `src/lib/invites/token.ts`, `src/lib/audit/write.ts`, `src/orpc/router/workspace.ts`, `src/orpc/router/member.ts`, `src/orpc/router/audit.ts`, tests under each module; register routers in `src/orpc/router/index.ts`; hook signup in `src/lib/auth/index.ts`.
+- **Deliverable:** signup creates personal workspace + owner membership; `workspace.listMine/getBySlug/create/rename`, `member.list/remove` (last owner protected), `invite.create/list/revoke/accept` (raw token URL once, 7-day expiry, single-use, SHA-256 hash, audit), `audit.list`; role permission helper implementing §8 matrix; cross-workspace returns 404.
+- **Steps:** [ ] write failing unit + integration tests (signup provisioning, invite accept/expiry/reuse, role matrix, cross-workspace 404) → [ ] FAIL → [ ] implement → [ ] tests PASS → [ ] commit `feat(workspace): lifecycle, invites, RBAC and audit`
+- **Gate:** `bun run test` green including real-Postgres integration; audit rows written on invite/member/rename.
+- **Evidence:** <!-- paste real outputs -->
+
+### [ ] TASK-0.4 — App shell, workspace-scoped routes, members/audit UI
+
+- **Depends:** 0.3 · **Spec:** AGENTS.md §8, §10
+- **Files:** Create `src/routes/_authenicated/w/$workspaceSlug/route.tsx`, `index.tsx`, `members/index.tsx`, `audit/index.tsx`, `settings/index.tsx`, `src/routes/join/$token.tsx`; create feature modules `src/features/workspace/`, `src/features/member/`, `src/features/audit/` (context/components/modals/`__test__/`); modify `src/routes/_authenicated/route.tsx` if needed.
+- **Deliverable:** URL-scoped workspace layout with switcher + nav + pending approval badge placeholder; `join/$token` accept flow; members table/remove/invite link copy/revoke; audit paginated table; workspace rename; context-mocked tests per feature pattern.
+- **Steps:** [ ] write failing component tests → [ ] FAIL → [ ] implement routes + features → [ ] `bun run lint && bun run test && bun run typecheck` PASS → [ ] commit `feat(ui): workspace shell, members, invites and audit`
+- **Gate:** all new feature `__test__/` files pass; no direct `useQuery`/`useMutation` in components/modals.
+- **Evidence:** <!-- paste real outputs -->
+
+---
+
+## Phase 1 — Agents, ingestion API, runs, approvals
+
+### [ ] TASK-1.1 — Domain schema: agents, keys, runs, events, approvals
+
+- **Depends:** 0.2 · **Spec:** AGENTS.md §6
+- **Files:** Create `src/db/schema/agent.ts`, `agent-key.ts`, `run.ts`, `run-event.ts`, `approval.ts`; modify `src/db/schema/index.ts`, `relations.ts`; generate migration.
+- **Deliverable:** tables and enums per §6 including partial unique indexes (`runs(agentId, externalId)` where externalId not null; `agent_keys.agentId` unique), `costMicroUsd` bigint number mode, indexes on workspace/status/time; migration applied.
+- **Steps:** [ ] failing schema/index test → [ ] FAIL → [ ] implement + migration → [ ] `bun run db:generate && bun run db:migrate && bun run test` PASS → [ ] commit `feat(db): agents, keys, runs, events and approvals`
+- **Gate:** fresh migration clean; partial indexes present in `\d` output.
+- **Evidence:** <!-- paste real outputs -->
+
+### [ ] TASK-1.2 — API key crypto + agents oRPC procedures
+
+- **Depends:** 1.1 · **Spec:** AGENTS.md §6, §8
+- **Files:** Create `src/lib/api-keys/keys.ts`, `src/lib/api-keys/__test__/keys.test.ts`, `src/orpc/router/agent.ts`, `src/orpc/router/__test__/agent.test.ts`; register `agentRouter`.
+- **Deliverable:** `generateApiKey()` (`aok_` + 32 random bytes base64url, 47 chars, prefix first 12, SHA-256 hex), `verifyApiKey` with `timingSafeEqual`; `agent.list/get/create/update/delete/rotateKey/revokeKey`; plaintext key returned only on create/rotate + audit entries; role checks from §8; workspace isolation 404.
+- **Steps:** [ ] failing crypto + integration tests → [ ] FAIL → [ ] implement → [ ] `bun run test` PASS → [ ] commit `feat(agents): key lifecycle and procedures`
+- **Gate:** key hash never equals plaintext; rotated old key 401 in API key middleware test (task 1.3); audit rows verified.
+- **Evidence:** <!-- paste real outputs -->
+
+### [ ] TASK-1.3 — Ingestion API v1 foundation, key auth, POST /runs, OpenAPI
+
+- **Depends:** 1.2 · **Spec:** AGENTS.md §5, §7
+- **Files:** Create `src/lib/api-keys/middleware.ts`, `src/lib/api/errors.ts`, `src/lib/api/limits.ts`, `src/orpc/router/ingestion.ts`, `src/routes/api/v1.$.ts` (verify current oRPC OpenAPI wiring), `src/routes/api/v1/openapi.json.ts` if needed, `src/orpc/router/__test__/ingestion-runs.test.ts`.
+- **Deliverable:** API-key bearer middleware (prefix lookup + timing-safe hash, `lastUsedAt`, `401 invalid_api_key`); `POST /api/v1/runs` with `externalId` idempotency (201 new / 200 existing), `input` any JSON, `metadata`, zod/size limits (413 `payload_too_large`, 415 `unsupported_media_type`, 422 `validation_error`), error envelope `{ error: { code, message, details } }`, OpenAPI JSON at `/api/v1/openapi.json`.
+- **Steps:** [ ] failing integration tests (401, 413, 415, 422, idempotent externalId, audit) → [ ] FAIL → [ ] implement → [ ] PASS → [ ] commit `feat(ingestion): API key auth and run creation`
+- **Gate:** all §7 error codes asserted; `/api/v1/openapi.json` contains run creation path.
+- **Evidence:** <!-- paste real outputs -->
+
+### [ ] TASK-1.4 — Ingestion events and finish endpoints
+
+- **Depends:** 1.3 · **Spec:** AGENTS.md §7
+- **Files:** Modify `src/orpc/router/ingestion.ts`, `src/lib/api/limits.ts`; create `src/orpc/router/__test__/ingestion-events.test.ts`.
+- **Deliverable:** `POST /api/v1/runs/{runId}/events` (`message|tool_call|tool_result|error`, `name` required for tool types, payload default `{}`, 409 `run_finished` on terminal run); `POST /api/v1/runs/{runId}/finish` (`succeeded|failed`, output/error exclusivity 422, usage `{inputTokens,outputTokens,costMicroUsd}`, idempotent same status 200, conflicting 409 `run_already_finished`); mismatched agent → 404.
+- **Steps:** [ ] failing tests for event types, terminal conflicts, finish idempotency/usage → [ ] FAIL → [ ] implement → [ ] PASS → [ ] commit `feat(ingestion): events and run finish`
+- **Gate:** every §7 status code covered; usage stored on run.
+- **Evidence:** <!-- paste real outputs -->
+
+### [ ] TASK-1.5 — Approval backend: ingest request, poll, UI procedures, expiry
+
+- **Depends:** 1.4 · **Spec:** AGENTS.md §6, §7, §8
+- **Files:** Create `src/lib/approvals/expiry.ts`, `src/orpc/router/approval.ts`, tests `src/orpc/router/__test__/ingestion-approvals.test.ts`, `src/lib/approvals/__test__/expiry.test.ts`; add approval endpoints to `src/orpc/router/ingestion.ts`.
+- **Deliverable:** ingest `POST /api/v1/runs/{runId}/approvals` and `GET /api/v1/approvals/{approvalId}`; internal `approval.list/pendingCount/get/decide`; lazy expiry sweep + one audit row per transition; conditional `UPDATE ... WHERE status='pending'` so concurrent double-decide → second 409 `approval_not_pending`; `expiresInSeconds` 60–604800 default 86400.
+- **Steps:** [ ] failing tests (expiry, concurrency, audit, ingest/poll isolation) → [ ] FAIL → [ ] implement → [ ] PASS → [ ] commit `feat(approvals): ingest, poll, decisions and expiry`
+- **Gate:** two simultaneous decide calls produce exactly one 200 and one 409; expired approval not decidable.
+- **Evidence:** <!-- paste real outputs -->
+
+### [ ] TASK-1.6 — Agents UI (one-time key, rotate, revoke)
+
+- **Depends:** 1.2, 0.4 · **Spec:** AGENTS.md §8, §10
+- **Files:** Create `src/routes/_authenicated/w/$workspaceSlug/agents/index.tsx`, `src/features/agent/` (context/components/modals/`__test__/`); update nav link.
+- **Deliverable:** agents table + create/edit/delete modals, one-time API key reveal modal on create/rotate, rotate/revoke confirm actions, empty/loading/error states, URL search filters.
+- **Steps:** [ ] failing component tests → [ ] FAIL → [ ] implement → [ ] `bun run lint && bun run test && bun run typecheck` PASS → [ ] commit `feat(ui): agent management and API key reveal`
+- **Gate:** context-mocked tests cover key-once modal and actions; no direct data fetching in components.
+- **Evidence:** <!-- paste real outputs -->
+
+### [ ] TASK-1.7 — Runs list and timeline detail UI
+
+- **Depends:** 1.4, 0.4 · **Spec:** AGENTS.md §8, §10
+- **Files:** Create `src/routes/_authenicated/w/$workspaceSlug/runs/index.tsx`, `runs/$runId.tsx`, `src/features/run/` (context/components/`__test__/`); add `run.list/get` procedures in `src/orpc/router/run.ts`.
+- **Deliverable:** URL search filters (`page/limit/status/agentId/q` debounced 500ms), runs table with status badge and usage/cost, run detail timeline with expandable tool_call/tool_result JSON, 3s polling while `running` that stops on terminal state.
+- **Steps:** [ ] failing procedure + component tests → [ ] FAIL → [ ] implement → [ ] PASS → [ ] commit `feat(ui): runs list and timeline`
+- **Gate:** polling stops when run terminal; tests cover loading/empty/error/loaded states.
+- **Evidence:** <!-- paste real outputs -->
+
+### [ ] TASK-1.8 — Approvals queue UI + overview dashboard
+
+- **Depends:** 1.5, 1.7 · **Spec:** AGENTS.md §10
+- **Files:** Create `src/routes/_authenicated/w/$workspaceSlug/approvals/index.tsx`, `index.tsx` (overview), `src/features/approval/` (context/components/modals/`__test__/`); wire pending count badge in shell.
+- **Deliverable:** pending/history tabs, approve/reject modal with optional reason (≤500), invalidations of approval list/count/run detail; overview cards (running runs, pending approvals, failed runs 24h, latest eval pass rate placeholder → real in 2.5) + recent runs table.
+- **Steps:** [ ] failing component tests → [ ] FAIL → [ ] implement → [ ] PASS → [ ] commit `feat(ui): approvals queue and overview`
+- **Gate:** badge count matches `approval.pendingCount`; decision updates history and invalidates queries.
+- **Evidence:** <!-- paste real outputs -->
+
+---
+
+## Phase 2 — Evals
+
+### [ ] TASK-2.1 — Eval schema and partial unique indexes
+
+- **Depends:** 0.2 · **Spec:** AGENTS.md §6
+- **Files:** Create `src/db/schema/eval-suite.ts`, `eval-case.ts`, `eval-run.ts`, `eval-result.ts`; modify `src/db/schema/index.ts`, `relations.ts`; generate migration.
+- **Deliverable:** tables per §6 including partial unique indexes `unique(suiteId) where isBaseline` and `unique(workspaceId) where status='running'`; enums `eval_grader`, `eval_run_status`, `eval_result_status`; migration applied.
+- **Steps:** [ ] failing schema/index test → [ ] FAIL → [ ] implement + migration → [ ] PASS → [ ] commit `feat(db): eval suites, cases, runs and results`
+- **Gate:** partial indexes verified on fresh Postgres; unique constraints asserted by integration test.
+- **Evidence:** <!-- paste real outputs -->
+
+### [ ] TASK-2.2 — Pure eval core: graders, providers, regression math
+
+- **Depends:** 2.1 · **Spec:** AGENTS.md §9
+- **Files:** Create `src/lib/eval/graders.ts`, `provider.ts`, `mock-provider.ts`, `openai-provider.ts`, `compare.ts`, `src/lib/eval/__test__/*.test.ts`.
+- **Deliverable:** `gradeCase` for `exact|contains|not_contains|json_field` (dot path + deep equal, parse errors → fail with reason); `EvalProvider` interface + mock (`mock_output` JSON echo, token estimate `ceil(chars/4)`) + OpenAI-compatible `fetch` with `EVAL_TIMEOUT_MS`; `compareEvalRuns` deltaPp, `regression`, `improved`, baseline handling.
+- **Steps:** [ ] failing unit tests for 4 graders, mock determinism, provider HTTP mock, regression math → [ ] FAIL → [ ] implement → [ ] PASS → [ ] commit `feat(eval): graders, providers and regression math`
+- **Gate:** all graders incl. failure reasons tested; no network in tests.
+- **Evidence:** <!-- paste real outputs -->
+
+### [ ] TASK-2.3 — Eval oRPC procedures + single-flight execution
+
+- **Depends:** 2.2 · **Spec:** AGENTS.md §6, §8, §9
+- **Files:** Create `src/orpc/router/eval.ts`, `src/lib/eval/runner.ts`, `src/orpc/router/__test__/eval.test.ts`.
+- **Deliverable:** suite `list/get/create/update/delete`, case `upsert/delete/reorder`, `run({suiteId})`, `runs.listBySuite`, `getRun`, `setBaseline` (transactional baseline swap + audit); stale `running` sweep (>2min → failed `interrupted`); workspace single-flight partial index → 409 `eval_in_progress`; process-wide max 2 → 429 `server_busy`; 400 `suite_empty`; sequential execution with per-case and 60s suite deadline (`suite_timeout`); completed run stores pass/fail counts, results and audit.
+- **Steps:** [ ] failing integration tests (all errors, timeouts with small env caps, baseline swap, single-flight conflict, audit) → [ ] FAIL → [ ] implement → [ ] PASS → [ ] commit `feat(eval): procedures and run execution gate`
+- **Gate:** 409/429/400 paths asserted; suite-wide abort leaves failed cases recorded.
+- **Evidence:** <!-- paste real outputs -->
+
+### [ ] TASK-2.4 — Eval suites UI + case editor
+
+- **Depends:** 2.3, 0.4 · **Spec:** AGENTS.md §10
+- **Files:** Create `src/routes/_authenicated/w/$workspaceSlug/evals/index.tsx`, `evals/$suiteId.tsx`, `src/features/eval/` (context/components/modals/`__test__/`).
+- **Deliverable:** suite list + create/edit/delete modals; suite detail with systemPrompt, case table + add/edit/delete + reorder + grader selection, "Run evaluation" button (spinner, disabled if no cases, handles 400/409/429), runs history with pass rate + delta + Regression/Improved badges.
+- **Steps:** [ ] failing component tests → [ ] FAIL → [ ] implement → [ ] PASS → [ ] commit `feat(ui): eval suites and cases`
+- **Gate:** context-mocked tests cover all UI states and error toasts.
+- **Evidence:** <!-- paste real outputs -->
+
+### [ ] TASK-2.5 — Eval run detail UI + baseline action
+
+- **Depends:** 2.4 · **Spec:** AGENTS.md §10
+- **Files:** Create `src/routes/_authenicated/w/$workspaceSlug/eval-runs/$evalRunId.tsx`, `src/features/eval-run/` (context/components/`__test__/`); update overview card to show latest eval pass rate.
+- **Deliverable:** per-case results table (input, expected, actual, status, reason, latency), regression alert banner with delta vs baseline, "Set as baseline" button, link back to suite.
+- **Steps:** [ ] failing component tests → [ ] FAIL → [ ] implement → [ ] PASS → [ ] commit `feat(ui): eval run detail and baseline`
+- **Gate:** regression banner shows `-25.0pp` on the seeded regressed run; baseline button triggers invalidation.
+- **Evidence:** <!-- paste real outputs -->
+
+---
+
+## Phase 3 — Seed, e2e, deploy, README
+
+### [ ] TASK-3.1 — Seed and daily demo reset
+
+- **Depends:** 2.5, 1.8 · **Spec:** AGENTS.md §11
+- **Files:** Create `src/db/seed.ts`, `src/db/demo-reset.ts`; add `db:seed` / `demo:reset` scripts (done in 0.1); integration test `src/db/__test__/seed.test.ts`.
+- **Deliverable:** idempotent seed per §11 (demo user/workspace, 2 agents + printed keys, 6 runs with events, 6 approvals across states, 4 deterministic eval cases, baseline 4/4 + regressed 3/4 `-25.0pp`, audit rows); `demo:reset` deletes only `SEED_DEMO_EMAIL` user + its workspaces (refuses empty env) then reseeds.
+- **Steps:** [ ] failing idempotency/reset test → [ ] FAIL → [ ] implement → [ ] `bun run db:seed && bun run db:seed && bun run test` PASS → [ ] commit `feat(seed): demo data and reset script`
+- **Gate:** seed twice creates no duplicates; reset restores 2 pending approvals and baseline/regressed runs; other users untouched.
+- **Evidence:** <!-- paste real outputs -->
+
+### [ ] TASK-3.2 — Playwright e2e for the 3 critical flows
+
+- **Depends:** 3.1 · **Spec:** AGENTS.md §12, §13
+- **Files:** Create `e2e/runs.spec.ts`, `e2e/approvals.spec.ts`, `e2e/evals.spec.ts`; extend `playwright.config.ts`; `test:e2e` script.
+- **Deliverable:** (1) login → runs list → run detail tool-call JSON; (2) approvals → approve pending with reason → history shows decision; (3) evals → seeded suite history shows 3/4 `-25.0pp` Regression badge → fresh Run evaluation returns 4/4 "Matches baseline" without badge. Test DB migrated + seeded, reset per run.
+- **Steps:** [ ] write e2e specs → [ ] run `bun run build && bun run test:e2e` (FAIL until wiring fixed) → [ ] fix → [ ] PASS → [ ] commit `test(e2e): runs, approvals and eval regression flows`
+- **Gate:** all 3 specs pass against production build.
+- **Evidence:** <!-- paste real outputs -->
+
+### [ ] TASK-3.3 — Deployment artifacts, README, LICENSE, final gate
+
+- **Depends:** 3.2 · **Spec:** AGENTS.md §14, §15
+- **Files:** Create `Dockerfile`, `README.md`, `LICENSE` (MIT), `.env.example` complete; add CI e2e job if needed; publish repo name/description/topics via `gh repo edit` when remote exists.
+- **Deliverable:** Dockerfile builds `.output/server/index.mjs`; Coolify notes (Postgres 16, `db:migrate`, daily `bun run demo:reset` scheduled task, `/healthz`); README with pitch, live URL, demo credentials, 2 screenshots, architecture diagram, `curl` ingestion walkthrough, env table, test commands, **measured numbers only**, design decisions + non-goals + API error codes.
+- **Steps:** [ ] write docs/deploy files → [ ] run full gate `bun run lint && bun run typecheck && bun run test && bun run build && bun run test:e2e` → [ ] deploy on Coolify + manual smoke (login, approve, eval) → [ ] record measured numbers in README → [ ] commit `docs: README, Dockerfile, license and measured gate results`
+- **Gate:** full gate exit 0; live URL reachable with demo login; README numbers match actual test output.
+- **Evidence:** <!-- paste real outputs -->
