@@ -11,10 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenicatedRouteRouteImport } from './routes/_authenicated/route'
+import { Route as HealthzRouteImport } from './routes/healthz'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ApiSplatRouteImport } from './routes/api.$'
-import { Route as AuthenicatedTodosIndexRouteImport } from './routes/_authenicated/todos/index'
+import { Route as AuthenicatedWIndexRouteImport } from './routes/_authenicated/w/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiRpcSplatRouteImport } from './routes/api.rpc.$'
 
@@ -25,6 +26,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenicatedRouteRoute = AuthenicatedRouteRouteImport.update({
   id: '/_authenicated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HealthzRoute = HealthzRouteImport.update({
+  id: '/healthz',
+  path: '/healthz',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -42,9 +48,9 @@ const ApiSplatRoute = ApiSplatRouteImport.update({
   path: '/api/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenicatedTodosIndexRoute = AuthenicatedTodosIndexRouteImport.update({
-  id: '/todos/',
-  path: '/todos/',
+const AuthenicatedWIndexRoute = AuthenicatedWIndexRouteImport.update({
+  id: '/w/',
+  path: '/w/',
   getParentRoute: () => AuthenicatedRouteRoute,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
@@ -60,67 +66,74 @@ const ApiRpcSplatRoute = ApiRpcSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/healthz': typeof HealthzRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/api/$': typeof ApiSplatRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
-  '/todos/': typeof AuthenicatedTodosIndexRoute
+  '/w/': typeof AuthenicatedWIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/healthz': typeof HealthzRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/api/$': typeof ApiSplatRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
-  '/todos': typeof AuthenicatedTodosIndexRoute
+  '/w': typeof AuthenicatedWIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenicated': typeof AuthenicatedRouteRouteWithChildren
+  '/healthz': typeof HealthzRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/api/$': typeof ApiSplatRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
-  '/_authenicated/todos/': typeof AuthenicatedTodosIndexRoute
+  '/_authenicated/w/': typeof AuthenicatedWIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/healthz'
     | '/login'
     | '/register'
     | '/api/$'
     | '/api/auth/$'
     | '/api/rpc/$'
-    | '/todos/'
+    | '/w/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/healthz'
     | '/login'
     | '/register'
     | '/api/$'
     | '/api/auth/$'
     | '/api/rpc/$'
-    | '/todos'
+    | '/w'
   id:
     | '__root__'
     | '/'
     | '/_authenicated'
+    | '/healthz'
     | '/login'
     | '/register'
     | '/api/$'
     | '/api/auth/$'
     | '/api/rpc/$'
-    | '/_authenicated/todos/'
+    | '/_authenicated/w/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenicatedRouteRoute: typeof AuthenicatedRouteRouteWithChildren
+  HealthzRoute: typeof HealthzRoute
   LoginRoute: typeof LoginRoute
   RegisterRoute: typeof RegisterRoute
   ApiSplatRoute: typeof ApiSplatRoute
@@ -144,6 +157,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenicatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/healthz': {
+      id: '/healthz'
+      path: '/healthz'
+      fullPath: '/healthz'
+      preLoaderRoute: typeof HealthzRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -165,11 +185,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenicated/todos/': {
-      id: '/_authenicated/todos/'
-      path: '/todos'
-      fullPath: '/todos/'
-      preLoaderRoute: typeof AuthenicatedTodosIndexRouteImport
+    '/_authenicated/w/': {
+      id: '/_authenicated/w/'
+      path: '/w'
+      fullPath: '/w/'
+      preLoaderRoute: typeof AuthenicatedWIndexRouteImport
       parentRoute: typeof AuthenicatedRouteRoute
     }
     '/api/auth/$': {
@@ -190,11 +210,11 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenicatedRouteRouteChildren {
-  AuthenicatedTodosIndexRoute: typeof AuthenicatedTodosIndexRoute
+  AuthenicatedWIndexRoute: typeof AuthenicatedWIndexRoute
 }
 
 const AuthenicatedRouteRouteChildren: AuthenicatedRouteRouteChildren = {
-  AuthenicatedTodosIndexRoute: AuthenicatedTodosIndexRoute,
+  AuthenicatedWIndexRoute: AuthenicatedWIndexRoute,
 }
 
 const AuthenicatedRouteRouteWithChildren =
@@ -203,6 +223,7 @@ const AuthenicatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenicatedRouteRoute: AuthenicatedRouteRouteWithChildren,
+  HealthzRoute: HealthzRoute,
   LoginRoute: LoginRoute,
   RegisterRoute: RegisterRoute,
   ApiSplatRoute: ApiSplatRoute,

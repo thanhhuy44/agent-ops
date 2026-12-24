@@ -69,7 +69,7 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done (Gate passed + evidence record
 
 ## Phase 0 — Foundation
 
-### [ ] TASK-0.1 — Project foundation, tooling, health check
+### [x] TASK-0.1 — Project foundation, tooling, health check
 
 - **Depends:** none · **Spec:** AGENTS.md §5, §14
 - **Files:** Modify `package.json` (name `agent-ops`, add `typecheck`: `tsc --noEmit`, `test:e2e`: `playwright test`, `db:seed`: `bun src/db/seed.ts`, `demo:reset`: `bun src/db/demo-reset.ts`), `src/env.ts`, `.env.example`, `src/routes/index.tsx` (short product pitch). Create `.github/workflows/ci.yml` (postgres:16 service), `src/routes/healthz.ts`, `src/lib/health/__test__/health.test.ts`, `playwright.config.ts` (add `@playwright/test` dev dep). Delete `src/features/todo/`, `src/routes/_authenicated/todos/index.tsx`, `src/orpc/router/todo.ts`, `src/orpc/router/__test__/todo.test.ts`, `src/db/schema/todo.ts`; remove todo exports from `src/orpc/router/index.ts`, `src/db/schema/index.ts`, `src/db/schema/relations.ts`; delete `drizzle/*` and regenerate clean baseline migration.
