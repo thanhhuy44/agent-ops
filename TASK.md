@@ -204,9 +204,9 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done (Gate passed + evidence record
 - **Deliverable:** `gradeCase` for `exact|contains|not_contains|json_field` (dot path + deep equal, parse errors → fail with reason); `EvalProvider` interface + mock (`mock_output` JSON echo, token estimate `ceil(chars/4)`) + OpenAI-compatible `fetch` with `EVAL_TIMEOUT_MS`; `compareEvalRuns` deltaPp, `regression`, `improved`, baseline handling.
 - **Steps:** [ ] failing unit tests for 4 graders, mock determinism, provider HTTP mock, regression math → [ ] FAIL → [ ] implement → [ ] PASS → [ ] commit `feat(eval): graders, providers and regression math`
 - **Gate:** all graders incl. failure reasons tested; no network in tests.
-- **Evidence:** <!-- paste real outputs -->
+- **Evidence:** `src/lib/eval/__test__` 3 files / 15 tests passed: exact/contains/not_contains/json_field (dot path + array index + deep equal + failure reasons), deterministic mock provider + ceil(chars/4), openai-compatible request/parse/missing-usage/error/timeout via injected fetch, regression math (`-25.0pp`, `+50.0pp`, `0.0pp`, no baseline, baseline, rounding); global fetch stubbed to forbid real network; tsc/lint clean.
 
-### [ ] TASK-2.3 — Eval oRPC procedures + single-flight execution
+### [x] TASK-2.3 — Eval oRPC procedures + single-flight execution
 
 - **Depends:** 2.2 · **Spec:** AGENTS.md §6, §8, §9
 - **Files:** Create `src/orpc/router/eval.ts`, `src/lib/eval/runner.ts`, `src/orpc/router/__test__/eval.test.ts`.
