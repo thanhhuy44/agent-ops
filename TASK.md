@@ -59,10 +59,10 @@ Bổ sung toàn bộ phần deferred ở P0: `0.3` invite mở rộng, `0.4` mem
 
 | Phase | Theme                                  | Tasks   | Status |
 | ----- | -------------------------------------- | ------- | ------ |
-| 0     | Foundation, workspaces, shell          | 0.1–0.4 | 0/4    |
-| 1     | Agents, ingestion API, runs, approvals | 1.1–1.8 | 0/8    |
-| 2     | Evals                                  | 2.1–2.5 | 0/5    |
-| 3     | Seed, e2e, deploy, README              | 3.1–3.3 | 0/3    |
+| 0     | Foundation, workspaces, shell          | 0.1–0.4 | 4/4    |
+| 1     | Agents, ingestion API, runs, approvals | 1.1–1.8 | 8/8    |
+| 2     | Evals                                  | 2.1–2.5 | 5/5    |
+| 3     | Seed, e2e, deploy, README              | 3.1–3.3 | 3/3    |
 
 Legend: `[ ]` todo, `[~]` in progress, `[x]` done (Gate passed + evidence recorded).
 
