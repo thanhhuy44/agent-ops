@@ -1,0 +1,16 @@
+export const LIMITS = {
+  name: 120,
+  description: 500,
+  reason: 500,
+  error: 4000,
+  externalId: 128,
+  systemPrompt: 8000,
+  evalText: 4000,
+  bodyBytes: 256 * 1024,
+  runJsonBytes: 64 * 1024,
+  metadataBytes: 16 * 1024,
+  eventPayloadBytes: 64 * 1024,
+  approvalArgumentsBytes: 32 * 1024,
+  pageDefault: 20,
+  pageMax: 100,
+} as const;

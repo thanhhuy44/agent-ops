@@ -86,9 +86,9 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done (Gate passed + evidence record
 - **Deliverable:** `workspaces`, `workspace_members` (PK composite, role enum `owner|admin|member`), `workspace_invites` (`tokenHash` unique), `audit_logs` (action/target/actor/metadata); indexes per §6; migration applied.
 - **Steps:** [ ] write failing enum/index test → [ ] FAIL → [ ] implement schema + migration → [ ] `bun run db:generate && bun run db:migrate && bun run test` PASS → [ ] commit `feat(db): workspace, membership, invites and audit tables`
 - **Gate:** migration applies clean on fresh Postgres; all tests pass.
-- **Evidence:** <!-- paste real outputs -->
+- **Evidence:** `bun run db:generate` → `drizzle/0001_soft_doctor_doom.sql`; `bun run db:migrate` applied cleanly to local Postgres 16; `\d workspace_members` verified composite PK + role enum + user index; schema unit tests 4/4 passed; full suite 33 tests passed.
 
-### [ ] TASK-0.3 — Workspace lifecycle, invites, roles, audit writer
+### [x] TASK-0.3 — Workspace lifecycle, invites, roles, audit writer
 
 - **Depends:** 0.2 · **Spec:** AGENTS.md §6, §8, §11
 - **Files:** Create `src/lib/authz/workspace.ts`, `src/lib/invites/token.ts`, `src/lib/audit/write.ts`, `src/orpc/router/workspace.ts`, `src/orpc/router/member.ts`, `src/orpc/router/audit.ts`, tests under each module; register routers in `src/orpc/router/index.ts`; hook signup in `src/lib/auth/index.ts`.
