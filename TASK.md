@@ -195,9 +195,9 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done (Gate passed + evidence record
 - **Deliverable:** tables per §6 including partial unique indexes `unique(suiteId) where isBaseline` and `unique(workspaceId) where status='running'`; enums `eval_grader`, `eval_run_status`, `eval_result_status`; migration applied.
 - **Steps:** [ ] failing schema/index test → [ ] FAIL → [ ] implement + migration → [ ] PASS → [ ] commit `feat(db): eval suites, cases, runs and results`
 - **Gate:** partial indexes verified on fresh Postgres; unique constraints asserted by integration test.
-- **Evidence:** <!-- paste real outputs -->
+- **Evidence:** migration `drizzle/0003_flashy_luminals.sql` applied; `\d eval_runs` shows `eval_runs_suite_baseline_unique` (`WHERE is_baseline = true`) and `eval_runs_workspace_running_unique` (`WHERE status = 'running'`); eval schema tests 2/2 passed; tsc clean.
 
-### [ ] TASK-2.2 — Pure eval core: graders, providers, regression math
+### [x] TASK-2.2 — Pure eval core: graders, providers, regression math
 
 - **Depends:** 2.1 · **Spec:** AGENTS.md §9
 - **Files:** Create `src/lib/eval/graders.ts`, `provider.ts`, `mock-provider.ts`, `openai-provider.ts`, `compare.ts`, `src/lib/eval/__test__/*.test.ts`.
