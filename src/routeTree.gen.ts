@@ -19,6 +19,7 @@ import { Route as AuthenicatedWIndexRouteImport } from './routes/_authenicated/w
 import { Route as AuthenicatedWWorkspaceSlugRouteRouteImport } from './routes/_authenicated/w/$workspaceSlug/route'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiRpcSplatRouteImport } from './routes/api.rpc.$'
+import { Route as ApiV1SplatRouteImport } from './routes/api/v1/$'
 import { Route as AuthenicatedWWorkspaceSlugIndexRouteImport } from './routes/_authenicated/w/$workspaceSlug/index'
 import { Route as AuthenicatedWWorkspaceSlugAgentsIndexRouteImport } from './routes/_authenicated/w/$workspaceSlug/agents/index'
 import { Route as AuthenicatedWWorkspaceSlugApprovalsIndexRouteImport } from './routes/_authenicated/w/$workspaceSlug/approvals/index'
@@ -79,6 +80,11 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 const ApiRpcSplatRoute = ApiRpcSplatRouteImport.update({
   id: '/api/rpc/$',
   path: '/api/rpc/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1SplatRoute = ApiV1SplatRouteImport.update({
+  id: '/api/v1/$',
+  path: '/api/v1/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenicatedWWorkspaceSlugIndexRoute =
@@ -157,6 +163,7 @@ export interface FileRoutesByFullPath {
   '/w/$workspaceSlug': typeof AuthenicatedWWorkspaceSlugRouteRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
+  '/api/v1/$': typeof ApiV1SplatRoute
   '/w/': typeof AuthenicatedWIndexRoute
   '/w/$workspaceSlug/': typeof AuthenicatedWWorkspaceSlugIndexRoute
   '/w/$workspaceSlug/eval-runs/$evalRunId': typeof AuthenicatedWWorkspaceSlugEvalRunsEvalRunIdRoute
@@ -178,6 +185,7 @@ export interface FileRoutesByTo {
   '/api/$': typeof ApiSplatRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
+  '/api/v1/$': typeof ApiV1SplatRoute
   '/w': typeof AuthenicatedWIndexRoute
   '/w/$workspaceSlug': typeof AuthenicatedWWorkspaceSlugIndexRoute
   '/w/$workspaceSlug/eval-runs/$evalRunId': typeof AuthenicatedWWorkspaceSlugEvalRunsEvalRunIdRoute
@@ -202,6 +210,7 @@ export interface FileRoutesById {
   '/_authenicated/w/$workspaceSlug': typeof AuthenicatedWWorkspaceSlugRouteRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
+  '/api/v1/$': typeof ApiV1SplatRoute
   '/_authenicated/w/': typeof AuthenicatedWIndexRoute
   '/_authenicated/w/$workspaceSlug/': typeof AuthenicatedWWorkspaceSlugIndexRoute
   '/_authenicated/w/$workspaceSlug/eval-runs/$evalRunId': typeof AuthenicatedWWorkspaceSlugEvalRunsEvalRunIdRoute
@@ -226,6 +235,7 @@ export interface FileRouteTypes {
     | '/w/$workspaceSlug'
     | '/api/auth/$'
     | '/api/rpc/$'
+    | '/api/v1/$'
     | '/w/'
     | '/w/$workspaceSlug/'
     | '/w/$workspaceSlug/eval-runs/$evalRunId'
@@ -247,6 +257,7 @@ export interface FileRouteTypes {
     | '/api/$'
     | '/api/auth/$'
     | '/api/rpc/$'
+    | '/api/v1/$'
     | '/w'
     | '/w/$workspaceSlug'
     | '/w/$workspaceSlug/eval-runs/$evalRunId'
@@ -270,6 +281,7 @@ export interface FileRouteTypes {
     | '/_authenicated/w/$workspaceSlug'
     | '/api/auth/$'
     | '/api/rpc/$'
+    | '/api/v1/$'
     | '/_authenicated/w/'
     | '/_authenicated/w/$workspaceSlug/'
     | '/_authenicated/w/$workspaceSlug/eval-runs/$evalRunId'
@@ -293,6 +305,7 @@ export interface RootRouteChildren {
   ApiSplatRoute: typeof ApiSplatRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiRpcSplatRoute: typeof ApiRpcSplatRoute
+  ApiV1SplatRoute: typeof ApiV1SplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -365,6 +378,13 @@ declare module '@tanstack/react-router' {
       path: '/api/rpc/$'
       fullPath: '/api/rpc/$'
       preLoaderRoute: typeof ApiRpcSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/$': {
+      id: '/api/v1/$'
+      path: '/api/v1/$'
+      fullPath: '/api/v1/$'
+      preLoaderRoute: typeof ApiV1SplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenicated/w/$workspaceSlug/': {
@@ -514,16 +534,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSplatRoute: ApiSplatRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiRpcSplatRoute: ApiRpcSplatRoute,
+  ApiV1SplatRoute: ApiV1SplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-  }
-}

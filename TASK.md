@@ -128,9 +128,9 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done (Gate passed + evidence record
 - **Deliverable:** `generateApiKey()` (`aok_` + 32 random bytes base64url, 47 chars, prefix first 12, SHA-256 hex), `verifyApiKey` with `timingSafeEqual`; `agent.list/get/create/update/delete/rotateKey/revokeKey`; plaintext key returned only on create/rotate + audit entries; role checks from §8; workspace isolation 404.
 - **Steps:** [ ] failing crypto + integration tests → [ ] FAIL → [ ] implement → [ ] `bun run test` PASS → [ ] commit `feat(agents): key lifecycle and procedures`
 - **Gate:** key hash never equals plaintext; rotated old key 401 in API key middleware test (task 1.3); audit rows verified.
-- **Evidence:** <!-- paste real outputs -->
+- **Evidence:** unit keys 3/3 + agent integration 7/7 passed; DB asserts only prefix + sha256 hash stored, plaintext absent from list response, rotation replaces hash/clears revoke, audit rows for created/key_created/updated/key_rotated/key_revoked, member FORBIDDEN, cross-workspace NOT_FOUND.
 
-### [ ] TASK-1.3 — Ingestion API v1 foundation, key auth, POST /runs, OpenAPI
+### [x] TASK-1.3 — Ingestion API v1 foundation, key auth, POST /runs, OpenAPI
 
 - **Depends:** 1.2 · **Spec:** AGENTS.md §5, §7
 - **Files:** Create `src/lib/api-keys/middleware.ts`, `src/lib/api/errors.ts`, `src/lib/api/limits.ts`, `src/orpc/router/ingestion.ts`, `src/routes/api/v1.$.ts` (verify current oRPC OpenAPI wiring), `src/routes/api/v1/openapi.json.ts` if needed, `src/orpc/router/__test__/ingestion-runs.test.ts`.
