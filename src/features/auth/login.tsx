@@ -117,7 +117,7 @@ export const LoginPage = (): React.ReactNode => {
             </form>
           </Form>
         </CardContent>
-        <CardFooter>
+        <CardFooter className="flex flex-col gap-2">
           <p className="w-full text-center text-muted-foreground text-sm">
             Don&apos;t have an account?{" "}
             <Link
@@ -126,6 +126,9 @@ export const LoginPage = (): React.ReactNode => {
             >
               Sign up
             </Link>
+          </p>
+          <p className="w-full rounded-md bg-muted/60 px-3 py-2 text-center text-xs text-muted-foreground">
+            Demo login: demo@agent-ops.local / demo-password-2027
           </p>
         </CardFooter>
       </Card>

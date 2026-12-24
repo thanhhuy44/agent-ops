@@ -14,6 +14,7 @@ export const env = createEnv({
     EVAL_API_KEY: z.string().min(1).optional(),
     EVAL_MODEL: z.string().min(1).optional(),
     EVAL_TIMEOUT_MS: z.coerce.number().int().positive().default(15000),
+    EVAL_SUITE_TIMEOUT_MS: z.coerce.number().int().positive().default(60000),
     SEED_DEMO_EMAIL: z.string().default("demo@agent-ops.local"),
     SEED_DEMO_PASSWORD: z.string().default("demo-password-2027"),
   },

@@ -253,7 +253,7 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done (Gate passed + evidence record
 - **Deliverable:** (1) login → runs list → run detail tool-call JSON; (2) approvals → approve pending with reason → history shows decision; (3) evals → seeded suite history shows 3/4 `-25.0pp` Regression badge → fresh Run evaluation returns 4/4 "Matches baseline" without badge. Test DB migrated + seeded, reset per run.
 - **Steps:** [ ] write e2e specs → [ ] run `bun run build && bun run test:e2e` (FAIL until wiring fixed) → [ ] fix → [ ] PASS → [ ] commit `test(e2e): runs, approvals and eval regression flows`
 - **Gate:** all 3 specs pass against production build.
-- **Evidence:** <!-- paste real outputs -->
+- **Evidence:** `bun run test:e2e` (migrate + demo:reset + playwright, production `.output` server on port 3100 with seeded DB): 3 passed (7.6s) — approvals approve-with-reason → history; evals seeded 3/4 `-25.0pp` Regression → fresh Run evaluation 4/4 `0.0pp` Matches baseline; runs login → list → detail tool-call JSON visible after expanding Payload JSON. Browsers installed for Playwright 1.66.1 chromium.
 
 ### [ ] TASK-3.3 — Deployment artifacts, README, LICENSE, final gate
 
