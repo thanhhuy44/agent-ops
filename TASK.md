@@ -97,16 +97,16 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done (Gate passed + evidence record
 - **Gate:** `bun run test` green including real-Postgres integration; audit rows written on invite/member/rename.
 - **Evidence:** real-Postgres integration (`workspace.test.ts`, 8 tests) + unit (`roles-invite-token.test.ts`, 5 tests) green; full suite 33 passed; `bun run typecheck`/`bun run lint` exit 0. Signup provision, invite single-use/expiry/revoke 422, role matrix, cross-workspace 404, audit rows covered.
 
-### [~] TASK-0.4 — App shell, workspace-scoped routes, members/audit UI
+### [x] TASK-0.4 — App shell, workspace-scoped routes, members/audit UI
 
-<!-- P0 delivered shell + /w/$workspaceSlug layout + nav + workspace switcher + create workspace; members/audit/settings UI and join page deferred to P2 -->
+<!-- Shell delivered in P0; members/audit/settings/join completed in P2 -->
 
 - **Depends:** 0.3 · **Spec:** AGENTS.md §8, §10
 - **Files:** Create `src/routes/_authenicated/w/$workspaceSlug/route.tsx`, `index.tsx`, `members/index.tsx`, `audit/index.tsx`, `settings/index.tsx`, `src/routes/join/$token.tsx`; create feature modules `src/features/workspace/`, `src/features/member/`, `src/features/audit/` (context/components/modals/`__test__/`); modify `src/routes/_authenicated/route.tsx` if needed.
 - **Deliverable:** URL-scoped workspace layout with switcher + nav + pending approval badge placeholder; `join/$token` accept flow; members table/remove/invite link copy/revoke; audit paginated table; workspace rename; context-mocked tests per feature pattern.
 - **Steps:** [ ] write failing component tests → [ ] FAIL → [ ] implement routes + features → [ ] `bun run lint && bun run test && bun run typecheck` PASS → [ ] commit `feat(ui): workspace shell, members, invites and audit`
 - **Gate:** all new feature `__test__/` files pass; no direct `useQuery`/`useMutation` in components/modals.
-- **Evidence:** (P0 slice) `src/features/shell` context+components+modals with 8 context-mocked tests passing; shell layout route loads workspace membership (redirect `/w` → first workspace, non-member → `/w`); landing/login/register updated to `/w`; lint/typecheck/build green; full suite 41 tests passed. P2: members/audit/settings UI + join flow.
+- **Evidence:** context-mocked shell tests (8) + P2 full features: members (`features/member`: header, members table with role-based remove, invites section/revoke, invite create/link-once/remove modals, 5 tests), audit (`features/audit`: filter debounce, table actor variants/system/metadata JSON/pagination, 3 tests), settings (`features/settings`: rename owner, member read-only, validation, read-only id/slug, 3 tests), join (`features/workspace`: loading/invalid/accept/pending, 4 tests) — all 32 tests across shell+these features pass; shell layout membership-validated loader (non-member → `/w`); tsc/lint clean.
 
 ---
 
@@ -244,7 +244,7 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done (Gate passed + evidence record
 - **Deliverable:** idempotent seed per §11 (demo user/workspace, 2 agents + printed keys, 6 runs with events, 6 approvals across states, 4 deterministic eval cases, baseline 4/4 + regressed 3/4 `-25.0pp`, audit rows); `demo:reset` deletes only `SEED_DEMO_EMAIL` user + its workspaces (refuses empty env) then reseeds.
 - **Steps:** [ ] failing idempotency/reset test → [ ] FAIL → [ ] implement → [ ] `bun run db:seed && bun run db:seed && bun run test` PASS → [ ] commit `feat(seed): demo data and reset script`
 - **Gate:** seed twice creates no duplicates; reset restores 2 pending approvals and baseline/regressed runs; other users untouched.
-- **Evidence:** <!-- paste real outputs -->
+- **Evidence:** `src/db/__test__/seed.test.ts` 3/3 passed: idempotent skip (no duplicate runs/agents/suites), 6 runs (3 succeeded/1 failed/2 running), 6 approvals (2 pending/2 approved/1 rejected/1 expired), 4 deterministic eval cases with all graders, baseline 4/4 + regressed 3/4 with case-3 actualOutput `I cannot help with that`, eval audit rows; reset restores state and leaves another user/workspace untouched; empty `SEED_DEMO_EMAIL` refused. CLI verified: `bun run db:seed` skips second time; `bun run demo:reset` restores 1 suite/4 cases/1 baseline/2 pending approvals on local Postgres.
 
 ### [ ] TASK-3.2 — Playwright e2e for the 3 critical flows
 

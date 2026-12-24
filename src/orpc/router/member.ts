@@ -163,7 +163,7 @@ export const memberRouter = {
           id: invite.id,
           token,
           url: buildInviteUrl(token),
-          role: invite.role,
+          role: invite.role === "admin" ? ("admin" as const) : ("member" as const),
           expiresAt: invite.expiresAt,
           createdAt: invite.createdAt,
         };
@@ -197,6 +197,7 @@ export const memberRouter = {
         const now = Date.now();
         return rows.map((row) => ({
           ...row,
+          role: row.role === "admin" ? ("admin" as const) : ("member" as const),
           expired: row.expiresAt.getTime() <= now,
         }));
       }),
@@ -269,7 +270,7 @@ export const memberRouter = {
         return {
           workspaceName: row.workspaceName,
           workspaceSlug: row.workspaceSlug,
-          role: row.role,
+          role: row.role === "admin" ? ("admin" as const) : ("member" as const),
           expiresAt: row.expiresAt,
         };
       }),

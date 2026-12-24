@@ -1,16 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-const SettingsPage = (): React.ReactNode => {
-  return (
-    <div className="space-y-2">
-      <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
-      <p className="text-sm text-muted-foreground">Workspace settings.</p>
-    </div>
-  );
+import { SettingsPage } from "@/features/settings";
+import { orpc } from "@/orpc/client";
+
+const SettingsRoute = (): React.ReactNode => {
+  return <SettingsPage />;
 };
 
 export const Route = createFileRoute(
   "/_authenicated/w/$workspaceSlug/settings/",
 )({
-  component: SettingsPage,
+  loader: async ({ context, params }) => {
+    await context.queryClient.ensureQueryData(
+      orpc.workspace.getBySlug.queryOptions({
+        input: { slug: params.workspaceSlug },
+      }),
+    );
+  },
+  component: SettingsRoute,
 });

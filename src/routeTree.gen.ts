@@ -15,6 +15,7 @@ import { Route as HealthzRouteImport } from './routes/healthz'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ApiSplatRouteImport } from './routes/api.$'
+import { Route as AuthenicatedJoinTokenRouteImport } from './routes/_authenicated/join/$token'
 import { Route as AuthenicatedWIndexRouteImport } from './routes/_authenicated/w/index'
 import { Route as AuthenicatedWWorkspaceSlugRouteRouteImport } from './routes/_authenicated/w/$workspaceSlug/route'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -60,6 +61,11 @@ const ApiSplatRoute = ApiSplatRouteImport.update({
   id: '/api/$',
   path: '/api/$',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenicatedJoinTokenRoute = AuthenicatedJoinTokenRouteImport.update({
+  id: '/join/$token',
+  path: '/join/$token',
+  getParentRoute: () => AuthenicatedRouteRoute,
 } as any)
 const AuthenicatedWIndexRoute = AuthenicatedWIndexRouteImport.update({
   id: '/w/',
@@ -161,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/api/$': typeof ApiSplatRoute
   '/w/$workspaceSlug': typeof AuthenicatedWWorkspaceSlugRouteRouteWithChildren
+  '/join/$token': typeof AuthenicatedJoinTokenRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
   '/api/v1/$': typeof ApiV1SplatRoute
@@ -183,6 +190,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/api/$': typeof ApiSplatRoute
+  '/join/$token': typeof AuthenicatedJoinTokenRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
   '/api/v1/$': typeof ApiV1SplatRoute
@@ -208,6 +216,7 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/api/$': typeof ApiSplatRoute
   '/_authenicated/w/$workspaceSlug': typeof AuthenicatedWWorkspaceSlugRouteRouteWithChildren
+  '/_authenicated/join/$token': typeof AuthenicatedJoinTokenRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
   '/api/v1/$': typeof ApiV1SplatRoute
@@ -233,6 +242,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/api/$'
     | '/w/$workspaceSlug'
+    | '/join/$token'
     | '/api/auth/$'
     | '/api/rpc/$'
     | '/api/v1/$'
@@ -255,6 +265,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/api/$'
+    | '/join/$token'
     | '/api/auth/$'
     | '/api/rpc/$'
     | '/api/v1/$'
@@ -279,6 +290,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/api/$'
     | '/_authenicated/w/$workspaceSlug'
+    | '/_authenicated/join/$token'
     | '/api/auth/$'
     | '/api/rpc/$'
     | '/api/v1/$'
@@ -351,6 +363,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/$'
       preLoaderRoute: typeof ApiSplatRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenicated/join/$token': {
+      id: '/_authenicated/join/$token'
+      path: '/join/$token'
+      fullPath: '/join/$token'
+      preLoaderRoute: typeof AuthenicatedJoinTokenRouteImport
+      parentRoute: typeof AuthenicatedRouteRoute
     }
     '/_authenicated/w/': {
       id: '/_authenicated/w/'
@@ -513,12 +532,14 @@ const AuthenicatedWWorkspaceSlugRouteRouteWithChildren =
 
 interface AuthenicatedRouteRouteChildren {
   AuthenicatedWWorkspaceSlugRouteRoute: typeof AuthenicatedWWorkspaceSlugRouteRouteWithChildren
+  AuthenicatedJoinTokenRoute: typeof AuthenicatedJoinTokenRoute
   AuthenicatedWIndexRoute: typeof AuthenicatedWIndexRoute
 }
 
 const AuthenicatedRouteRouteChildren: AuthenicatedRouteRouteChildren = {
   AuthenicatedWWorkspaceSlugRouteRoute:
     AuthenicatedWWorkspaceSlugRouteRouteWithChildren,
+  AuthenicatedJoinTokenRoute: AuthenicatedJoinTokenRoute,
   AuthenicatedWIndexRoute: AuthenicatedWIndexRoute,
 }
 
