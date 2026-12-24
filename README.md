@@ -8,17 +8,20 @@ evaluation suites that flag regressions against a baseline.
 Built with TanStack Start (React 19), oRPC, Drizzle ORM + PostgreSQL 16,
 better-auth, shadcn/ui (Base UI), Tailwind CSS v4 and Vitest + Playwright.
 
+Repository: <https://github.com/thanhhuy44/agent-ops>
+
 ## Live demo
 
-- URL: **LIVE_URL_PLACEHOLDER**
+- URL: **<https://agent-ops.filixer.uk>**
 - Email: `demo@agent-ops.local`
 - Password: `demo-password-2027`
 
 The live demo is **shared** and resets **daily** through a Coolify scheduled
-task (`bun run demo:reset`, scheduled for 03:00 Asia/Ho_Chi_Minh). Approvals,
-runs and eval edits made by visitors are restored each day. Use the seeded
-`support-agent` / `research-agent` keys from your own local seed run for API
-experiments; the Demo Workspace is recreated from scratch by the reset.
+task (`bun run demo:reset`, cron `0 20 * * *` in the server's UTC timezone =
+**03:00 Asia/Ho_Chi_Minh**). Approvals, runs and eval edits made by visitors
+are restored each day. Use the seeded `support-agent` / `research-agent` keys
+from your own local seed run for API experiments; the Demo Workspace is
+recreated from scratch by the reset.
 
 ## Screenshots
 
@@ -241,39 +244,57 @@ Seeded history:
 
 ## Deployment (Coolify)
 
-The repo ships a multi-stage `Dockerfile`: Bun builds the Nitro `node-server`
-output, then `node:22-alpine` runs `.output/server/index.mjs`.
+The repo ships a multi-stage `Dockerfile`: `oven/bun:1` builds the Nitro
+`node-server` output, and the runtime stage (`oven/bun:1`, chosen over a bare
+Node image because the Coolify scheduled task runs `bun run demo:reset`)
+executes it with `bun .output/server/index.mjs` and includes `src/`,
+`drizzle/`, `tsconfig.json` and `node_modules` so migrations and seeding work
+inside the container.
 
-1. Create a PostgreSQL 16 database resource in Coolify.
-2. Create an application from this repository using the Dockerfile build pack,
-   port `3000`, health check `/healthz`.
-3. Set env vars from the table above (notably `DATABASE_URL`,
-   `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL=https://<your-domain>`,
-   `EVAL_PROVIDER=mock`). Do not commit `.env*` files.
-4. Release command / one-off command: `bun run db:migrate` (run inside a
-   container that has the Bun toolchain and dependencies; the repository
-   Dockerfile runtime image only contains `.output`, so use Coolify's
-   pre-deployment command on the build image or run migrations from a
-   checkout/CI against the database URL, then seed once with
-   `bun run db:seed`).
-5. Configure a Coolify scheduled task on the application running
-   `bun run demo:reset` daily at **03:00 Asia/Ho_Chi_Minh** so the shared demo
-   workspace is restored.
+Live deployment:
+
+1. PostgreSQL 16 database resource `agent-ops-db` (image `postgres:16-alpine`)
+   in project `Agent Ops`.
+2. Application `agent-ops` from <https://github.com/thanhhuy44/agent-ops>
+   (`main` branch, Dockerfile build pack, exposed port `3000`, domain
+   `http://agent-ops.filixer.uk` fronted by Cloudflare HTTPS at
+   <https://agent-ops.filixer.uk>).
+3. Runtime env vars set in Coolify (never committed): `DATABASE_URL` (internal
+   Coolify network hostname of the database container), `BETTER_AUTH_SECRET`,
+   `BETTER_AUTH_URL=https://agent-ops.filixer.uk`, `PORT=3000`,
+   `EVAL_PROVIDER=mock`, `EVAL_TIMEOUT_MS=15000`, `SEED_DEMO_EMAIL`,
+   `SEED_DEMO_PASSWORD`.
+4. Pre-deployment command: `bun run db:migrate` (runs in the app container
+   before rolling updates once a container exists; the first deploy was
+   migrated once from the repo checkout).
+5. Coolify scheduled task `daily-demo-reset` on the application:
+   `bun run demo:reset`, container `agent-ops`, cron `0 20 * * *` (UTC =
+   03:00 Asia/Ho_Chi_Minh daily). Verified with Coolify's "run now" execution
+   (`status: success`, reseeded demo workspace).
 6. `/healthz` executes `SELECT 1` and returns `{ "ok": true }` (500 on DB
-   failure).
+   failure); Coolify readiness uses that path on port `3000`.
 
 ## Measured numbers
 
-Measured on the final local run (`bun run lint`, `bun run typecheck`,
+Measured on the final local runs (`bun run lint`, `bun run typecheck`,
 `bun run test`, `bun run build`, `bun run test:e2e`):
 
-- Vitest: **TEST_FILES_PLACEHOLDER test files / TEST_COUNT_PLACEHOLDER tests passed**
-- Playwright e2e: **3 passed** (runs timeline, approval decision → history,
-  seeded regression `-25.0pp` → fresh eval matches baseline)
+- Vitest: **50 test files / 184 tests passed** (`220.6s`, real PostgreSQL 16
+  test database via `TEST_DATABASE_URL`, migrations applied in global setup,
+  tables truncated between tests)
+- Playwright e2e: **3 passed** in `7.6s` locally against the production build
+  (and `3 passed` in `10.9s` against <https://agent-ops.filixer.uk>):
+  runs timeline, approval decision → history, seeded regression `-25.0pp` →
+  fresh eval matches baseline
+- `bun run lint` and `bun run typecheck` (`tsc --noEmit`): exit 0
 - `bun run build`: exit 0; production server `/healthz` returns 200
   `{"ok":true}`
-- Docker image builds and runs `/healthz`, `/`, and `/api/v1/openapi.json`
-  against PostgreSQL 16.
+- Docker image (`docker build`) builds and runs `/healthz`, `/`, and
+  `/api/v1/openapi.json` against PostgreSQL 16; `docker exec ... bun run
+demo:reset` reseeds successfully
+- Coolify deployment: rolling deploy finished; `/healthz` 200 over HTTPS;
+  scheduled task `demo:reset` executions succeeded twice (manual run + run
+  after live e2e smoke)
 
 ## License
 

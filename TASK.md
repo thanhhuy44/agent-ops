@@ -255,11 +255,11 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done (Gate passed + evidence record
 - **Gate:** all 3 specs pass against production build.
 - **Evidence:** `bun run test:e2e` (migrate + demo:reset + playwright, production `.output` server on port 3100 with seeded DB): 3 passed (7.6s) — approvals approve-with-reason → history; evals seeded 3/4 `-25.0pp` Regression → fresh Run evaluation 4/4 `0.0pp` Matches baseline; runs login → list → detail tool-call JSON visible after expanding Payload JSON. Browsers installed for Playwright 1.66.1 chromium.
 
-### [ ] TASK-3.3 — Deployment artifacts, README, LICENSE, final gate
+### [x] TASK-3.3 — Deployment artifacts, README, LICENSE, final gate
 
 - **Depends:** 3.2 · **Spec:** AGENTS.md §14, §15
 - **Files:** Create `Dockerfile`, `README.md`, `LICENSE` (MIT), `.env.example` complete; add CI e2e job if needed; publish repo name/description/topics via `gh repo edit` when remote exists.
 - **Deliverable:** Dockerfile builds `.output/server/index.mjs`; Coolify notes (Postgres 16, `db:migrate`, daily `bun run demo:reset` scheduled task, `/healthz`); README with pitch, live URL, demo credentials, 2 screenshots, architecture diagram, `curl` ingestion walkthrough, env table, test commands, **measured numbers only**, design decisions + non-goals + API error codes.
 - **Steps:** [ ] write docs/deploy files → [ ] run full gate `bun run lint && bun run typecheck && bun run test && bun run build && bun run test:e2e` → [ ] deploy on Coolify + manual smoke (login, approve, eval) → [ ] record measured numbers in README → [ ] commit `docs: README, Dockerfile, license and measured gate results`
 - **Gate:** full gate exit 0; live URL reachable with demo login; README numbers match actual test output.
-- **Evidence:** <!-- paste real outputs -->
+- **Evidence:** `Dockerfile` + `.dockerignore` verified with `docker build` and container `/healthz` 200 + `bun run demo:reset`; `LICENSE` MIT; README complete (pitch, live URL `https://agent-ops.filixer.uk`, demo login, 2 screenshots in `docs/screenshots/`, architecture diagram, curl walkthrough, env table, measured numbers, design decisions/non-goals, API error codes, Coolify deploy + schedule). GitHub repo `thanhhuy44/agent-ops` published with description/topics/homepage; CI workflow lint+typecheck+test+build and e2e job succeeded on pushed commits. Coolify: project Agent Ops, Postgres 16 database `agent-ops-db`, app `agent-ops` deployed from main; `/healthz` 200 HTTPS; scheduled task `daily-demo-reset` cron `0 20 * * *` UTC (03:00 Asia/Ho_Chi_Minh) `bun run demo:reset` executions 2/2 success. Final local gate: lint 0, typecheck 0, Vitest 50 files/184 tests passed (220.6s), build 0, e2e 3/3 passed locally (7.6s) and live URL (10.9s); demo reset after live smoke.
