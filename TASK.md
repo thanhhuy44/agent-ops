@@ -19,38 +19,38 @@
 - Eval determinism vs seeded regression badge → TASK-2.2/2.3/3.2: fresh seeded suite = 4/4 matches baseline; seeded historical run = 3/4 `-25.0pp` Regression; concurrent run = `409 eval_in_progress`.
 - Demo drift (expired approvals, mutated evals) → TASK-3.1: `demo:reset` restores 2 pending approvals + baseline/regressed runs, touching only `SEED_DEMO_EMAIL`.
 
-## Execution order — UI sớm (MVP → hoàn thiện)
+## Execution order — Priority (P0 UI sớm → P1 → P2 hoàn thiện)
 
-> **Rule cho AI chạy auto:** làm theo thứ tự **M1 → M2 → M3**, không theo số task tăng dần. Ở **M1**, mỗi task chỉ cần **happy-path + test chạy được + UI thật thao tác được**; các error code đầy đủ, concurrency guard, retry/expiry, e2e và docs đầy đủ dồn sang **M3**. Không đánh dấu `[x]` cho yêu cầu thuộc M3; ghi `<!-- deferred to M3 -->` ngay dưới task nếu cần. M1 xong phải có link chạy demo được (seed + deploy), M2 xong mới là đầy đủ tính năng AI eval.
+> **Rule cho AI chạy auto:** làm theo **priority P0 → P1 → P2**, không theo số task tăng dần và không gắn mốc ngày. Ở **P0**, mỗi task chỉ cần **happy-path + test chạy được + UI thật thao tác được**; các error code đầy đủ, concurrency guard, retry/expiry, e2e và docs đầy đủ dồn sang **P2**. Không đánh dấu `[x]` cho yêu cầu thuộc P2; ghi `<!-- deferred to P2 -->` ngay dưới task nếu cần. P0 xong phải có link chạy demo được (seed + deploy), P1 xong mới là đầy đủ tính năng AI eval.
 
-### M1 — Demo slice (mục tiêu: có UI + demo account + live URL sớm nhất)
+### P0 — Demo slice (priority cao nhất: có UI + demo account + live URL)
 
 1. `0.1` foundation (chỉ cần healthz + CI tối thiểu + xoá todo; chưa cần Playwright config đầy đủ)
 2. `0.2` schema workspace/members/invites/audit
 3. `0.3` signup provisioning + `workspace.listMine/getBySlug/create` + role helper tối thiểu (chưa cần invite/remove/rename)
-4. `0.4` **chỉ app shell + `/_authenicated/w/$workspaceSlug` layout + nav + workspace switcher** (members/audit/settings UI → M3)
+4. `0.4` **chỉ app shell + `/_authenicated/w/$workspaceSlug` layout + nav + workspace switcher** (members/audit/settings UI → P2)
 5. `1.1` schema agents/keys/runs/events/approvals
-6. `1.2` key crypto + `agent.create/list/get` + key shown once (rotate/revoke/audit → M3)
-7. `1.3` key auth middleware + `POST /api/v1/runs` happy path (idempotency, 413/415/422, OpenAPI → M3)
-8. `1.4` events + finish happy path (conflicts/idempotency/usage chi tiết → M3)
-9. `1.5` approval request/poll + `approval.list/decide` happy path (expiry sweep + concurrency 409 → M3)
-10. `1.6` Agents UI (create + key reveal; rotate/revoke → M3)
-11. `1.7` Runs list + timeline detail UI (polling → M3)
-12. `1.8` Approvals queue UI + overview cards (pending badge → M3)
-13. `3.1` seed tối thiểu: demo user/workspace, 2 agents, 4 runs có events, 1 pending approval (eval seed → M2)
-14. `3.3` **chỉ Dockerfile + README tối thiểu (pitch + demo login) + deploy Coolify** để có live URL (screenshots,measured numbers, full README → M3)
+6. `1.2` key crypto + `agent.create/list/get` + key shown once (rotate/revoke/audit → P2)
+7. `1.3` key auth middleware + `POST /api/v1/runs` happy path (idempotency, 413/415/422, OpenAPI → P2)
+8. `1.4` events + finish happy path (conflicts/idempotency/usage chi tiết → P2)
+9. `1.5` approval request/poll + `approval.list/decide` happy path (expiry sweep + concurrency 409 → P2)
+10. `1.6` Agents UI (create + key reveal; rotate/revoke → P2)
+11. `1.7` Runs list + timeline detail UI (polling → P2)
+12. `1.8` Approvals queue UI + overview cards (pending badge → P2)
+13. `3.1` seed tối thiểu: demo user/workspace, 2 agents, 4 runs có events, 1 pending approval (eval seed → P1)
+14. `3.3` **chỉ Dockerfile + README tối thiểu (pitch + demo login) + deploy Coolify** để có live URL (screenshots, measured numbers, full README → P2)
 
-**M1 Gate:** `bun run lint && bun run test && bun run build` xanh · login demo được · xem run timeline · duyệt 1 approval · live URL chạy được.
+**P0 Gate:** `bun run lint && bun run test && bun run build` xanh · login demo được · xem run timeline · duyệt 1 approval · live URL chạy được.
 
-### M2 — Tính năng trụ cột còn lại (eval regression)
+### P1 — Tính năng trụ cột còn lại (eval regression)
 
 `2.1` → `2.2` → `2.3` → `2.4` → `2.5` (eval suites/cases/run/detail/baseline) → bổ sung eval seed vào `3.1` (4 cases, baseline 4/4, historical 3/4 `-25.0pp`).
 
-**M2 Gate:** chạy fresh eval ra 4/4 Matches baseline; sửa 1 expected rồi chạy lại ra Regression badge; single-flight 409 + demo:reset chạy được.
+**P1 Gate:** chạy fresh eval ra 4/4 Matches baseline; sửa 1 expected rồi chạy lại ra Regression badge; single-flight 409 + demo:reset chạy được.
 
-### M3 — Hoàn thiện theo spec đầy đủ
+### P2 — Hoàn thiện theo spec đầy đủ
 
-Bổ sung toàn bộ phần deferred ở M1: `0.3` invite mở rộng, `0.4` members/audit/settings UI, `1.2` rotate/revoke/audit, `1.3` OpenAPI + limits + error matrix, `1.4` conflict/idempotency, `1.5` expiry/concurrency, `1.6` rotate/revoke UI, `1.7` polling, `1.8` badge/overview eval card; sau đó `3.2` Playwright 3 flow + `3.3` README đầy đủ (screenshots, architecture, curl walkthrough, measured numbers) + full gate.
+Bổ sung toàn bộ phần deferred ở P0: `0.3` invite mở rộng, `0.4` members/audit/settings UI, `1.2` rotate/revoke/audit, `1.3` OpenAPI + limits + error matrix, `1.4` conflict/idempotency, `1.5` expiry/concurrency, `1.6` rotate/revoke UI, `1.7` polling, `1.8` badge/overview eval card; sau đó `3.2` Playwright 3 flow + `3.3` README đầy đủ (screenshots, architecture, curl walkthrough, measured numbers) + full gate.
 
 ---
 
