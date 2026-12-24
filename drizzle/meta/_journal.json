@@ -15,6 +15,13 @@
       "when": 1798085281562,
       "tag": "0001_soft_doctor_doom",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798086009914,
+      "tag": "0002_broad_fantastic_four",
+      "breakpoints": true
     }
   ]
 }

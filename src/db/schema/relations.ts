@@ -1,7 +1,12 @@
 import { relations } from "drizzle-orm";
 
 import { account } from "./account";
+import { agents } from "./agent";
+import { agentKeys } from "./agent-key";
+import { approvals } from "./approval";
 import { auditLogs } from "./audit-log";
+import { runs } from "./run";
+import { runEvents } from "./run-event";
 import { session } from "./session";
 import { user } from "./user";
 import { workspaces } from "./workspace";
@@ -15,6 +20,7 @@ export const userRelations = relations(user, ({ many }) => ({
   createdInvites: many(workspaceInvites, { relationName: "inviteCreator" }),
   acceptedInvites: many(workspaceInvites, { relationName: "inviteAcceptor" }),
   auditLogs: many(auditLogs),
+  decidedApprovals: many(approvals),
 }));
 
 export const sessionRelations = relations(session, ({ one }) => ({
@@ -35,6 +41,10 @@ export const workspacesRelations = relations(workspaces, ({ many }) => ({
   members: many(workspaceMembers),
   invites: many(workspaceInvites),
   auditLogs: many(auditLogs),
+  agents: many(agents),
+  runs: many(runs),
+  runEvents: many(runEvents),
+  approvals: many(approvals),
 }));
 
 export const workspaceMembersRelations = relations(
@@ -78,6 +88,65 @@ export const auditLogsRelations = relations(auditLogs, ({ one }) => ({
   }),
   actorUser: one(user, {
     fields: [auditLogs.actorUserId],
+    references: [user.id],
+  }),
+}));
+
+export const agentsRelations = relations(agents, ({ one, many }) => ({
+  workspace: one(workspaces, {
+    fields: [agents.workspaceId],
+    references: [workspaces.id],
+  }),
+  key: one(agentKeys),
+  runs: many(runs),
+}));
+
+export const agentKeysRelations = relations(agentKeys, ({ one }) => ({
+  agent: one(agents, {
+    fields: [agentKeys.agentId],
+    references: [agents.id],
+  }),
+  workspace: one(workspaces, {
+    fields: [agentKeys.workspaceId],
+    references: [workspaces.id],
+  }),
+}));
+
+export const runsRelations = relations(runs, ({ one, many }) => ({
+  workspace: one(workspaces, {
+    fields: [runs.workspaceId],
+    references: [workspaces.id],
+  }),
+  agent: one(agents, {
+    fields: [runs.agentId],
+    references: [agents.id],
+  }),
+  events: many(runEvents),
+  approvals: many(approvals),
+}));
+
+export const runEventsRelations = relations(runEvents, ({ one }) => ({
+  run: one(runs, {
+    fields: [runEvents.runId],
+    references: [runs.id],
+  }),
+  workspace: one(workspaces, {
+    fields: [runEvents.workspaceId],
+    references: [workspaces.id],
+  }),
+}));
+
+export const approvalsRelations = relations(approvals, ({ one }) => ({
+  workspace: one(workspaces, {
+    fields: [approvals.workspaceId],
+    references: [workspaces.id],
+  }),
+  run: one(runs, {
+    fields: [approvals.runId],
+    references: [runs.id],
+  }),
+  decider: one(user, {
+    fields: [approvals.decidedBy],
     references: [user.id],
   }),
 }));

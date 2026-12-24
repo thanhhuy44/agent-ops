@@ -98,6 +98,7 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done (Gate passed + evidence record
 - **Evidence:** real-Postgres integration (`workspace.test.ts`, 8 tests) + unit (`roles-invite-token.test.ts`, 5 tests) green; full suite 33 passed; `bun run typecheck`/`bun run lint` exit 0. Signup provision, invite single-use/expiry/revoke 422, role matrix, cross-workspace 404, audit rows covered.
 
 ### [~] TASK-0.4 — App shell, workspace-scoped routes, members/audit UI
+
 <!-- P0 delivered shell + /w/$workspaceSlug layout + nav + workspace switcher + create workspace; members/audit/settings UI and join page deferred to P2 -->
 
 - **Depends:** 0.3 · **Spec:** AGENTS.md §8, §10
@@ -105,13 +106,13 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done (Gate passed + evidence record
 - **Deliverable:** URL-scoped workspace layout with switcher + nav + pending approval badge placeholder; `join/$token` accept flow; members table/remove/invite link copy/revoke; audit paginated table; workspace rename; context-mocked tests per feature pattern.
 - **Steps:** [ ] write failing component tests → [ ] FAIL → [ ] implement routes + features → [ ] `bun run lint && bun run test && bun run typecheck` PASS → [ ] commit `feat(ui): workspace shell, members, invites and audit`
 - **Gate:** all new feature `__test__/` files pass; no direct `useQuery`/`useMutation` in components/modals.
-- **Evidence:** <!-- paste real outputs -->
+- **Evidence:** (P0 slice) `src/features/shell` context+components+modals with 8 context-mocked tests passing; shell layout route loads workspace membership (redirect `/w` → first workspace, non-member → `/w`); landing/login/register updated to `/w`; lint/typecheck/build green; full suite 41 tests passed. P2: members/audit/settings UI + join flow.
 
 ---
 
 ## Phase 1 — Agents, ingestion API, runs, approvals
 
-### [ ] TASK-1.1 — Domain schema: agents, keys, runs, events, approvals
+### [x] TASK-1.1 — Domain schema: agents, keys, runs, events, approvals
 
 - **Depends:** 0.2 · **Spec:** AGENTS.md §6
 - **Files:** Create `src/db/schema/agent.ts`, `agent-key.ts`, `run.ts`, `run-event.ts`, `approval.ts`; modify `src/db/schema/index.ts`, `relations.ts`; generate migration.
