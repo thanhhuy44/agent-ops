@@ -13,6 +13,7 @@
 **Global Constraints:** `bun`/`bunx` only · no Redis, no new runtime deps beyond template + `@playwright/test` dev · Postgres 16 · UUID PKs via `crypto.randomUUID()` · timestamptz UTC · body ≤256 KB, page size ≤100 · arrow functions only, explicit types, no `any` · every feature UI change has context-mocked tests · no `any` in tests/code · no fabricated metrics · no `.env*` commits · `/healthz` returns `{ ok: true }`.
 
 **Review Focus (highest-risk inputs, each pinned to a task):**
+
 - API key leaks or works after rotation → TASK-1.2/1.3: assert only hash+prefix stored and rotated key returns `401 invalid_api_key`.
 - Cross-workspace ID tampering (run/approval/eval from another workspace) → TASK-0.3/1.3/1.5/2.3: assert `404 not_found`.
 - Concurrent approval decisions and lazy expiry race → TASK-1.5: one `200`, one `409 approval_not_pending`; expiry audit written once.
@@ -56,12 +57,12 @@ Bổ sung toàn bộ phần deferred ở P0: `0.3` invite mở rộng, `0.4` mem
 
 ## Summary
 
-| Phase | Theme | Tasks | Status |
-| --- | --- | --- | --- |
-| 0 | Foundation, workspaces, shell | 0.1–0.4 | 0/4 |
-| 1 | Agents, ingestion API, runs, approvals | 1.1–1.8 | 0/8 |
-| 2 | Evals | 2.1–2.5 | 0/5 |
-| 3 | Seed, e2e, deploy, README | 3.1–3.3 | 0/3 |
+| Phase | Theme                                  | Tasks   | Status |
+| ----- | -------------------------------------- | ------- | ------ |
+| 0     | Foundation, workspaces, shell          | 0.1–0.4 | 0/4    |
+| 1     | Agents, ingestion API, runs, approvals | 1.1–1.8 | 0/8    |
+| 2     | Evals                                  | 2.1–2.5 | 0/5    |
+| 3     | Seed, e2e, deploy, README              | 3.1–3.3 | 0/3    |
 
 Legend: `[ ]` todo, `[~]` in progress, `[x]` done (Gate passed + evidence recorded).
 
@@ -76,9 +77,9 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done (Gate passed + evidence record
 - **Deliverable:** no demo todo; env validation for `EVAL_PROVIDER/EVAL_BASE_URL/EVAL_API_KEY/EVAL_MODEL/EVAL_TIMEOUT_MS` and `SEED_DEMO_*`; `/healthz` → 200 `{ ok: true }` after `SELECT 1` (500 on failure); CI = frozen install, lint, typecheck, test, build.
 - **Steps:** [ ] write failing health test → [ ] run test (FAIL) → [ ] implement + cleanup + CI → [ ] run `bun run lint && bun run typecheck && bun run test && bun run build` (PASS) → [ ] commit `chore: foundation, healthz and CI`
 - **Gate:** 4 commands above exit 0; `/healthz` returns `{ ok: true }` against local Postgres.
-- **Evidence:** <!-- paste real outputs -->
+- **Evidence:** `bun run lint` exit 0; `bun run typecheck` exit 0; `bun run test` 5 files / 16 tests passed; `bun run build` exit 0; built server `GET /healthz` → 200 `{"ok":true}` against dockerized Postgres 16 (port 55432).
 
-### [ ] TASK-0.2 — Workspace, membership, invite, audit schema
+### [x] TASK-0.2 — Workspace, membership, invite, audit schema
 
 - **Depends:** 0.1 · **Spec:** AGENTS.md §6
 - **Files:** Create `src/db/schema/workspace.ts`, `workspace-member.ts`, `workspace-invite.ts`, `audit-log.ts`, `src/db/schema/__test__/enums.test.ts`; modify `src/db/schema/index.ts`, `relations.ts`; generate migration.

@@ -8,6 +8,13 @@
       "when": 1798085111927,
       "tag": "0000_familiar_firedrake",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798085281562,
+      "tag": "0001_soft_doctor_doom",
+      "breakpoints": true
     }
   ]
 }
