@@ -54,7 +54,7 @@ export const Register = (): React.ReactNode => {
     }
 
     toast.success("Account created successfully!");
-    navigate({ to: "/" });
+    navigate({ to: "/w" });
   };
 
   return (

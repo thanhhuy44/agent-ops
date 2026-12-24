@@ -92,7 +92,7 @@ describe("LoginPage Component", () => {
         password: "password123",
       });
       expect(toast.success).toHaveBeenCalledWith("Signed in successfully!");
-      expect(mockNavigate).toHaveBeenCalledWith({ to: "/" });
+      expect(mockNavigate).toHaveBeenCalledWith({ to: "/w" });
     });
   });
 

@@ -50,7 +50,7 @@ export const LoginPage = (): React.ReactNode => {
     }
 
     toast.success("Signed in successfully!");
-    navigate({ to: "/" });
+    navigate({ to: "/w" });
   };
 
   return (

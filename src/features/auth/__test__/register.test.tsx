@@ -101,7 +101,7 @@ describe("Register Component", () => {
       expect(toast.success).toHaveBeenCalledWith(
         "Account created successfully!",
       );
-      expect(mockNavigate).toHaveBeenCalledWith({ to: "/" });
+      expect(mockNavigate).toHaveBeenCalledWith({ to: "/w" });
     });
   });
 

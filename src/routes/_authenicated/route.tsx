@@ -2,7 +2,9 @@ import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 
 import { getSession } from "@/lib/auth/functions";
 
-// Component Layout Wrapper for authenticated pages
+const AuthenticatedLayout = (): React.ReactNode => {
+  return <Outlet />;
+};
 
 export const Route = createFileRoute("/_authenicated")({
   beforeLoad: async () => {
@@ -12,9 +14,5 @@ export const Route = createFileRoute("/_authenicated")({
     }
     return { user: session.user };
   },
-  component: RouteComponent,
+  component: AuthenticatedLayout,
 });
-
-function RouteComponent() {
-  return <Outlet />;
-}

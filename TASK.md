@@ -95,9 +95,10 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done (Gate passed + evidence record
 - **Deliverable:** signup creates personal workspace + owner membership; `workspace.listMine/getBySlug/create/rename`, `member.list/remove` (last owner protected), `invite.create/list/revoke/accept` (raw token URL once, 7-day expiry, single-use, SHA-256 hash, audit), `audit.list`; role permission helper implementing §8 matrix; cross-workspace returns 404.
 - **Steps:** [ ] write failing unit + integration tests (signup provisioning, invite accept/expiry/reuse, role matrix, cross-workspace 404) → [ ] FAIL → [ ] implement → [ ] tests PASS → [ ] commit `feat(workspace): lifecycle, invites, RBAC and audit`
 - **Gate:** `bun run test` green including real-Postgres integration; audit rows written on invite/member/rename.
-- **Evidence:** <!-- paste real outputs -->
+- **Evidence:** real-Postgres integration (`workspace.test.ts`, 8 tests) + unit (`roles-invite-token.test.ts`, 5 tests) green; full suite 33 passed; `bun run typecheck`/`bun run lint` exit 0. Signup provision, invite single-use/expiry/revoke 422, role matrix, cross-workspace 404, audit rows covered.
 
-### [ ] TASK-0.4 — App shell, workspace-scoped routes, members/audit UI
+### [~] TASK-0.4 — App shell, workspace-scoped routes, members/audit UI
+<!-- P0 delivered shell + /w/$workspaceSlug layout + nav + workspace switcher + create workspace; members/audit/settings UI and join page deferred to P2 -->
 
 - **Depends:** 0.3 · **Spec:** AGENTS.md §8, §10
 - **Files:** Create `src/routes/_authenicated/w/$workspaceSlug/route.tsx`, `index.tsx`, `members/index.tsx`, `audit/index.tsx`, `settings/index.tsx`, `src/routes/join/$token.tsx`; create feature modules `src/features/workspace/`, `src/features/member/`, `src/features/audit/` (context/components/modals/`__test__/`); modify `src/routes/_authenicated/route.tsx` if needed.

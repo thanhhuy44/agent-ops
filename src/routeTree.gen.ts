@@ -16,8 +16,20 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ApiSplatRouteImport } from './routes/api.$'
 import { Route as AuthenicatedWIndexRouteImport } from './routes/_authenicated/w/index'
+import { Route as AuthenicatedWWorkspaceSlugRouteRouteImport } from './routes/_authenicated/w/$workspaceSlug/route'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiRpcSplatRouteImport } from './routes/api.rpc.$'
+import { Route as AuthenicatedWWorkspaceSlugIndexRouteImport } from './routes/_authenicated/w/$workspaceSlug/index'
+import { Route as AuthenicatedWWorkspaceSlugAgentsIndexRouteImport } from './routes/_authenicated/w/$workspaceSlug/agents/index'
+import { Route as AuthenicatedWWorkspaceSlugApprovalsIndexRouteImport } from './routes/_authenicated/w/$workspaceSlug/approvals/index'
+import { Route as AuthenicatedWWorkspaceSlugAuditIndexRouteImport } from './routes/_authenicated/w/$workspaceSlug/audit/index'
+import { Route as AuthenicatedWWorkspaceSlugEvalRunsEvalRunIdRouteImport } from './routes/_authenicated/w/$workspaceSlug/eval-runs/$evalRunId'
+import { Route as AuthenicatedWWorkspaceSlugEvalsIndexRouteImport } from './routes/_authenicated/w/$workspaceSlug/evals/index'
+import { Route as AuthenicatedWWorkspaceSlugEvalsSuiteIdRouteImport } from './routes/_authenicated/w/$workspaceSlug/evals/$suiteId'
+import { Route as AuthenicatedWWorkspaceSlugMembersIndexRouteImport } from './routes/_authenicated/w/$workspaceSlug/members/index'
+import { Route as AuthenicatedWWorkspaceSlugRunsIndexRouteImport } from './routes/_authenicated/w/$workspaceSlug/runs/index'
+import { Route as AuthenicatedWWorkspaceSlugRunsRunIdRouteImport } from './routes/_authenicated/w/$workspaceSlug/runs/$runId'
+import { Route as AuthenicatedWWorkspaceSlugSettingsIndexRouteImport } from './routes/_authenicated/w/$workspaceSlug/settings/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -53,6 +65,12 @@ const AuthenicatedWIndexRoute = AuthenicatedWIndexRouteImport.update({
   path: '/w/',
   getParentRoute: () => AuthenicatedRouteRoute,
 } as any)
+const AuthenicatedWWorkspaceSlugRouteRoute =
+  AuthenicatedWWorkspaceSlugRouteRouteImport.update({
+    id: '/w/$workspaceSlug',
+    path: '/w/$workspaceSlug',
+    getParentRoute: () => AuthenicatedRouteRoute,
+  } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -63,6 +81,72 @@ const ApiRpcSplatRoute = ApiRpcSplatRouteImport.update({
   path: '/api/rpc/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenicatedWWorkspaceSlugIndexRoute =
+  AuthenicatedWWorkspaceSlugIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenicatedWWorkspaceSlugRouteRoute,
+  } as any)
+const AuthenicatedWWorkspaceSlugAgentsIndexRoute =
+  AuthenicatedWWorkspaceSlugAgentsIndexRouteImport.update({
+    id: '/agents/',
+    path: '/agents/',
+    getParentRoute: () => AuthenicatedWWorkspaceSlugRouteRoute,
+  } as any)
+const AuthenicatedWWorkspaceSlugApprovalsIndexRoute =
+  AuthenicatedWWorkspaceSlugApprovalsIndexRouteImport.update({
+    id: '/approvals/',
+    path: '/approvals/',
+    getParentRoute: () => AuthenicatedWWorkspaceSlugRouteRoute,
+  } as any)
+const AuthenicatedWWorkspaceSlugAuditIndexRoute =
+  AuthenicatedWWorkspaceSlugAuditIndexRouteImport.update({
+    id: '/audit/',
+    path: '/audit/',
+    getParentRoute: () => AuthenicatedWWorkspaceSlugRouteRoute,
+  } as any)
+const AuthenicatedWWorkspaceSlugEvalRunsEvalRunIdRoute =
+  AuthenicatedWWorkspaceSlugEvalRunsEvalRunIdRouteImport.update({
+    id: '/eval-runs/$evalRunId',
+    path: '/eval-runs/$evalRunId',
+    getParentRoute: () => AuthenicatedWWorkspaceSlugRouteRoute,
+  } as any)
+const AuthenicatedWWorkspaceSlugEvalsIndexRoute =
+  AuthenicatedWWorkspaceSlugEvalsIndexRouteImport.update({
+    id: '/evals/',
+    path: '/evals/',
+    getParentRoute: () => AuthenicatedWWorkspaceSlugRouteRoute,
+  } as any)
+const AuthenicatedWWorkspaceSlugEvalsSuiteIdRoute =
+  AuthenicatedWWorkspaceSlugEvalsSuiteIdRouteImport.update({
+    id: '/evals/$suiteId',
+    path: '/evals/$suiteId',
+    getParentRoute: () => AuthenicatedWWorkspaceSlugRouteRoute,
+  } as any)
+const AuthenicatedWWorkspaceSlugMembersIndexRoute =
+  AuthenicatedWWorkspaceSlugMembersIndexRouteImport.update({
+    id: '/members/',
+    path: '/members/',
+    getParentRoute: () => AuthenicatedWWorkspaceSlugRouteRoute,
+  } as any)
+const AuthenicatedWWorkspaceSlugRunsIndexRoute =
+  AuthenicatedWWorkspaceSlugRunsIndexRouteImport.update({
+    id: '/runs/',
+    path: '/runs/',
+    getParentRoute: () => AuthenicatedWWorkspaceSlugRouteRoute,
+  } as any)
+const AuthenicatedWWorkspaceSlugRunsRunIdRoute =
+  AuthenicatedWWorkspaceSlugRunsRunIdRouteImport.update({
+    id: '/runs/$runId',
+    path: '/runs/$runId',
+    getParentRoute: () => AuthenicatedWWorkspaceSlugRouteRoute,
+  } as any)
+const AuthenicatedWWorkspaceSlugSettingsIndexRoute =
+  AuthenicatedWWorkspaceSlugSettingsIndexRouteImport.update({
+    id: '/settings/',
+    path: '/settings/',
+    getParentRoute: () => AuthenicatedWWorkspaceSlugRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -70,9 +154,21 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/api/$': typeof ApiSplatRoute
+  '/w/$workspaceSlug': typeof AuthenicatedWWorkspaceSlugRouteRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
   '/w/': typeof AuthenicatedWIndexRoute
+  '/w/$workspaceSlug/': typeof AuthenicatedWWorkspaceSlugIndexRoute
+  '/w/$workspaceSlug/eval-runs/$evalRunId': typeof AuthenicatedWWorkspaceSlugEvalRunsEvalRunIdRoute
+  '/w/$workspaceSlug/evals/$suiteId': typeof AuthenicatedWWorkspaceSlugEvalsSuiteIdRoute
+  '/w/$workspaceSlug/runs/$runId': typeof AuthenicatedWWorkspaceSlugRunsRunIdRoute
+  '/w/$workspaceSlug/agents/': typeof AuthenicatedWWorkspaceSlugAgentsIndexRoute
+  '/w/$workspaceSlug/approvals/': typeof AuthenicatedWWorkspaceSlugApprovalsIndexRoute
+  '/w/$workspaceSlug/audit/': typeof AuthenicatedWWorkspaceSlugAuditIndexRoute
+  '/w/$workspaceSlug/evals/': typeof AuthenicatedWWorkspaceSlugEvalsIndexRoute
+  '/w/$workspaceSlug/members/': typeof AuthenicatedWWorkspaceSlugMembersIndexRoute
+  '/w/$workspaceSlug/runs/': typeof AuthenicatedWWorkspaceSlugRunsIndexRoute
+  '/w/$workspaceSlug/settings/': typeof AuthenicatedWWorkspaceSlugSettingsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -83,6 +179,17 @@ export interface FileRoutesByTo {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
   '/w': typeof AuthenicatedWIndexRoute
+  '/w/$workspaceSlug': typeof AuthenicatedWWorkspaceSlugIndexRoute
+  '/w/$workspaceSlug/eval-runs/$evalRunId': typeof AuthenicatedWWorkspaceSlugEvalRunsEvalRunIdRoute
+  '/w/$workspaceSlug/evals/$suiteId': typeof AuthenicatedWWorkspaceSlugEvalsSuiteIdRoute
+  '/w/$workspaceSlug/runs/$runId': typeof AuthenicatedWWorkspaceSlugRunsRunIdRoute
+  '/w/$workspaceSlug/agents': typeof AuthenicatedWWorkspaceSlugAgentsIndexRoute
+  '/w/$workspaceSlug/approvals': typeof AuthenicatedWWorkspaceSlugApprovalsIndexRoute
+  '/w/$workspaceSlug/audit': typeof AuthenicatedWWorkspaceSlugAuditIndexRoute
+  '/w/$workspaceSlug/evals': typeof AuthenicatedWWorkspaceSlugEvalsIndexRoute
+  '/w/$workspaceSlug/members': typeof AuthenicatedWWorkspaceSlugMembersIndexRoute
+  '/w/$workspaceSlug/runs': typeof AuthenicatedWWorkspaceSlugRunsIndexRoute
+  '/w/$workspaceSlug/settings': typeof AuthenicatedWWorkspaceSlugSettingsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -92,9 +199,21 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/api/$': typeof ApiSplatRoute
+  '/_authenicated/w/$workspaceSlug': typeof AuthenicatedWWorkspaceSlugRouteRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
   '/_authenicated/w/': typeof AuthenicatedWIndexRoute
+  '/_authenicated/w/$workspaceSlug/': typeof AuthenicatedWWorkspaceSlugIndexRoute
+  '/_authenicated/w/$workspaceSlug/eval-runs/$evalRunId': typeof AuthenicatedWWorkspaceSlugEvalRunsEvalRunIdRoute
+  '/_authenicated/w/$workspaceSlug/evals/$suiteId': typeof AuthenicatedWWorkspaceSlugEvalsSuiteIdRoute
+  '/_authenicated/w/$workspaceSlug/runs/$runId': typeof AuthenicatedWWorkspaceSlugRunsRunIdRoute
+  '/_authenicated/w/$workspaceSlug/agents/': typeof AuthenicatedWWorkspaceSlugAgentsIndexRoute
+  '/_authenicated/w/$workspaceSlug/approvals/': typeof AuthenicatedWWorkspaceSlugApprovalsIndexRoute
+  '/_authenicated/w/$workspaceSlug/audit/': typeof AuthenicatedWWorkspaceSlugAuditIndexRoute
+  '/_authenicated/w/$workspaceSlug/evals/': typeof AuthenicatedWWorkspaceSlugEvalsIndexRoute
+  '/_authenicated/w/$workspaceSlug/members/': typeof AuthenicatedWWorkspaceSlugMembersIndexRoute
+  '/_authenicated/w/$workspaceSlug/runs/': typeof AuthenicatedWWorkspaceSlugRunsIndexRoute
+  '/_authenicated/w/$workspaceSlug/settings/': typeof AuthenicatedWWorkspaceSlugSettingsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -104,9 +223,21 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/api/$'
+    | '/w/$workspaceSlug'
     | '/api/auth/$'
     | '/api/rpc/$'
     | '/w/'
+    | '/w/$workspaceSlug/'
+    | '/w/$workspaceSlug/eval-runs/$evalRunId'
+    | '/w/$workspaceSlug/evals/$suiteId'
+    | '/w/$workspaceSlug/runs/$runId'
+    | '/w/$workspaceSlug/agents/'
+    | '/w/$workspaceSlug/approvals/'
+    | '/w/$workspaceSlug/audit/'
+    | '/w/$workspaceSlug/evals/'
+    | '/w/$workspaceSlug/members/'
+    | '/w/$workspaceSlug/runs/'
+    | '/w/$workspaceSlug/settings/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -117,6 +248,17 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/rpc/$'
     | '/w'
+    | '/w/$workspaceSlug'
+    | '/w/$workspaceSlug/eval-runs/$evalRunId'
+    | '/w/$workspaceSlug/evals/$suiteId'
+    | '/w/$workspaceSlug/runs/$runId'
+    | '/w/$workspaceSlug/agents'
+    | '/w/$workspaceSlug/approvals'
+    | '/w/$workspaceSlug/audit'
+    | '/w/$workspaceSlug/evals'
+    | '/w/$workspaceSlug/members'
+    | '/w/$workspaceSlug/runs'
+    | '/w/$workspaceSlug/settings'
   id:
     | '__root__'
     | '/'
@@ -125,9 +267,21 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/api/$'
+    | '/_authenicated/w/$workspaceSlug'
     | '/api/auth/$'
     | '/api/rpc/$'
     | '/_authenicated/w/'
+    | '/_authenicated/w/$workspaceSlug/'
+    | '/_authenicated/w/$workspaceSlug/eval-runs/$evalRunId'
+    | '/_authenicated/w/$workspaceSlug/evals/$suiteId'
+    | '/_authenicated/w/$workspaceSlug/runs/$runId'
+    | '/_authenicated/w/$workspaceSlug/agents/'
+    | '/_authenicated/w/$workspaceSlug/approvals/'
+    | '/_authenicated/w/$workspaceSlug/audit/'
+    | '/_authenicated/w/$workspaceSlug/evals/'
+    | '/_authenicated/w/$workspaceSlug/members/'
+    | '/_authenicated/w/$workspaceSlug/runs/'
+    | '/_authenicated/w/$workspaceSlug/settings/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -192,6 +346,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenicatedWIndexRouteImport
       parentRoute: typeof AuthenicatedRouteRoute
     }
+    '/_authenicated/w/$workspaceSlug': {
+      id: '/_authenicated/w/$workspaceSlug'
+      path: '/w/$workspaceSlug'
+      fullPath: '/w/$workspaceSlug'
+      preLoaderRoute: typeof AuthenicatedWWorkspaceSlugRouteRouteImport
+      parentRoute: typeof AuthenicatedRouteRoute
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -206,14 +367,138 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiRpcSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenicated/w/$workspaceSlug/': {
+      id: '/_authenicated/w/$workspaceSlug/'
+      path: '/'
+      fullPath: '/w/$workspaceSlug/'
+      preLoaderRoute: typeof AuthenicatedWWorkspaceSlugIndexRouteImport
+      parentRoute: typeof AuthenicatedWWorkspaceSlugRouteRoute
+    }
+    '/_authenicated/w/$workspaceSlug/agents/': {
+      id: '/_authenicated/w/$workspaceSlug/agents/'
+      path: '/agents'
+      fullPath: '/w/$workspaceSlug/agents/'
+      preLoaderRoute: typeof AuthenicatedWWorkspaceSlugAgentsIndexRouteImport
+      parentRoute: typeof AuthenicatedWWorkspaceSlugRouteRoute
+    }
+    '/_authenicated/w/$workspaceSlug/approvals/': {
+      id: '/_authenicated/w/$workspaceSlug/approvals/'
+      path: '/approvals'
+      fullPath: '/w/$workspaceSlug/approvals/'
+      preLoaderRoute: typeof AuthenicatedWWorkspaceSlugApprovalsIndexRouteImport
+      parentRoute: typeof AuthenicatedWWorkspaceSlugRouteRoute
+    }
+    '/_authenicated/w/$workspaceSlug/audit/': {
+      id: '/_authenicated/w/$workspaceSlug/audit/'
+      path: '/audit'
+      fullPath: '/w/$workspaceSlug/audit/'
+      preLoaderRoute: typeof AuthenicatedWWorkspaceSlugAuditIndexRouteImport
+      parentRoute: typeof AuthenicatedWWorkspaceSlugRouteRoute
+    }
+    '/_authenicated/w/$workspaceSlug/eval-runs/$evalRunId': {
+      id: '/_authenicated/w/$workspaceSlug/eval-runs/$evalRunId'
+      path: '/eval-runs/$evalRunId'
+      fullPath: '/w/$workspaceSlug/eval-runs/$evalRunId'
+      preLoaderRoute: typeof AuthenicatedWWorkspaceSlugEvalRunsEvalRunIdRouteImport
+      parentRoute: typeof AuthenicatedWWorkspaceSlugRouteRoute
+    }
+    '/_authenicated/w/$workspaceSlug/evals/': {
+      id: '/_authenicated/w/$workspaceSlug/evals/'
+      path: '/evals'
+      fullPath: '/w/$workspaceSlug/evals/'
+      preLoaderRoute: typeof AuthenicatedWWorkspaceSlugEvalsIndexRouteImport
+      parentRoute: typeof AuthenicatedWWorkspaceSlugRouteRoute
+    }
+    '/_authenicated/w/$workspaceSlug/evals/$suiteId': {
+      id: '/_authenicated/w/$workspaceSlug/evals/$suiteId'
+      path: '/evals/$suiteId'
+      fullPath: '/w/$workspaceSlug/evals/$suiteId'
+      preLoaderRoute: typeof AuthenicatedWWorkspaceSlugEvalsSuiteIdRouteImport
+      parentRoute: typeof AuthenicatedWWorkspaceSlugRouteRoute
+    }
+    '/_authenicated/w/$workspaceSlug/members/': {
+      id: '/_authenicated/w/$workspaceSlug/members/'
+      path: '/members'
+      fullPath: '/w/$workspaceSlug/members/'
+      preLoaderRoute: typeof AuthenicatedWWorkspaceSlugMembersIndexRouteImport
+      parentRoute: typeof AuthenicatedWWorkspaceSlugRouteRoute
+    }
+    '/_authenicated/w/$workspaceSlug/runs/': {
+      id: '/_authenicated/w/$workspaceSlug/runs/'
+      path: '/runs'
+      fullPath: '/w/$workspaceSlug/runs/'
+      preLoaderRoute: typeof AuthenicatedWWorkspaceSlugRunsIndexRouteImport
+      parentRoute: typeof AuthenicatedWWorkspaceSlugRouteRoute
+    }
+    '/_authenicated/w/$workspaceSlug/runs/$runId': {
+      id: '/_authenicated/w/$workspaceSlug/runs/$runId'
+      path: '/runs/$runId'
+      fullPath: '/w/$workspaceSlug/runs/$runId'
+      preLoaderRoute: typeof AuthenicatedWWorkspaceSlugRunsRunIdRouteImport
+      parentRoute: typeof AuthenicatedWWorkspaceSlugRouteRoute
+    }
+    '/_authenicated/w/$workspaceSlug/settings/': {
+      id: '/_authenicated/w/$workspaceSlug/settings/'
+      path: '/settings'
+      fullPath: '/w/$workspaceSlug/settings/'
+      preLoaderRoute: typeof AuthenicatedWWorkspaceSlugSettingsIndexRouteImport
+      parentRoute: typeof AuthenicatedWWorkspaceSlugRouteRoute
+    }
   }
 }
 
+interface AuthenicatedWWorkspaceSlugRouteRouteChildren {
+  AuthenicatedWWorkspaceSlugIndexRoute: typeof AuthenicatedWWorkspaceSlugIndexRoute
+  AuthenicatedWWorkspaceSlugEvalRunsEvalRunIdRoute: typeof AuthenicatedWWorkspaceSlugEvalRunsEvalRunIdRoute
+  AuthenicatedWWorkspaceSlugEvalsSuiteIdRoute: typeof AuthenicatedWWorkspaceSlugEvalsSuiteIdRoute
+  AuthenicatedWWorkspaceSlugRunsRunIdRoute: typeof AuthenicatedWWorkspaceSlugRunsRunIdRoute
+  AuthenicatedWWorkspaceSlugAgentsIndexRoute: typeof AuthenicatedWWorkspaceSlugAgentsIndexRoute
+  AuthenicatedWWorkspaceSlugApprovalsIndexRoute: typeof AuthenicatedWWorkspaceSlugApprovalsIndexRoute
+  AuthenicatedWWorkspaceSlugAuditIndexRoute: typeof AuthenicatedWWorkspaceSlugAuditIndexRoute
+  AuthenicatedWWorkspaceSlugEvalsIndexRoute: typeof AuthenicatedWWorkspaceSlugEvalsIndexRoute
+  AuthenicatedWWorkspaceSlugMembersIndexRoute: typeof AuthenicatedWWorkspaceSlugMembersIndexRoute
+  AuthenicatedWWorkspaceSlugRunsIndexRoute: typeof AuthenicatedWWorkspaceSlugRunsIndexRoute
+  AuthenicatedWWorkspaceSlugSettingsIndexRoute: typeof AuthenicatedWWorkspaceSlugSettingsIndexRoute
+}
+
+const AuthenicatedWWorkspaceSlugRouteRouteChildren: AuthenicatedWWorkspaceSlugRouteRouteChildren =
+  {
+    AuthenicatedWWorkspaceSlugIndexRoute: AuthenicatedWWorkspaceSlugIndexRoute,
+    AuthenicatedWWorkspaceSlugEvalRunsEvalRunIdRoute:
+      AuthenicatedWWorkspaceSlugEvalRunsEvalRunIdRoute,
+    AuthenicatedWWorkspaceSlugEvalsSuiteIdRoute:
+      AuthenicatedWWorkspaceSlugEvalsSuiteIdRoute,
+    AuthenicatedWWorkspaceSlugRunsRunIdRoute:
+      AuthenicatedWWorkspaceSlugRunsRunIdRoute,
+    AuthenicatedWWorkspaceSlugAgentsIndexRoute:
+      AuthenicatedWWorkspaceSlugAgentsIndexRoute,
+    AuthenicatedWWorkspaceSlugApprovalsIndexRoute:
+      AuthenicatedWWorkspaceSlugApprovalsIndexRoute,
+    AuthenicatedWWorkspaceSlugAuditIndexRoute:
+      AuthenicatedWWorkspaceSlugAuditIndexRoute,
+    AuthenicatedWWorkspaceSlugEvalsIndexRoute:
+      AuthenicatedWWorkspaceSlugEvalsIndexRoute,
+    AuthenicatedWWorkspaceSlugMembersIndexRoute:
+      AuthenicatedWWorkspaceSlugMembersIndexRoute,
+    AuthenicatedWWorkspaceSlugRunsIndexRoute:
+      AuthenicatedWWorkspaceSlugRunsIndexRoute,
+    AuthenicatedWWorkspaceSlugSettingsIndexRoute:
+      AuthenicatedWWorkspaceSlugSettingsIndexRoute,
+  }
+
+const AuthenicatedWWorkspaceSlugRouteRouteWithChildren =
+  AuthenicatedWWorkspaceSlugRouteRoute._addFileChildren(
+    AuthenicatedWWorkspaceSlugRouteRouteChildren,
+  )
+
 interface AuthenicatedRouteRouteChildren {
+  AuthenicatedWWorkspaceSlugRouteRoute: typeof AuthenicatedWWorkspaceSlugRouteRouteWithChildren
   AuthenicatedWIndexRoute: typeof AuthenicatedWIndexRoute
 }
 
 const AuthenicatedRouteRouteChildren: AuthenicatedRouteRouteChildren = {
+  AuthenicatedWWorkspaceSlugRouteRoute:
+    AuthenicatedWWorkspaceSlugRouteRouteWithChildren,
   AuthenicatedWIndexRoute: AuthenicatedWIndexRoute,
 }
 
