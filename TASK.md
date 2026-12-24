@@ -222,22 +222,22 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done (Gate passed + evidence record
 - **Deliverable:** suite list + create/edit/delete modals; suite detail with systemPrompt, case table + add/edit/delete + reorder + grader selection, "Run evaluation" button (spinner, disabled if no cases, handles 400/409/429), runs history with pass rate + delta + Regression/Improved badges.
 - **Steps:** [ ] failing component tests → [ ] FAIL → [ ] implement → [ ] PASS → [ ] commit `feat(ui): eval suites and cases`
 - **Gate:** context-mocked tests cover all UI states and error toasts.
-- **Evidence:** <!-- paste real outputs -->
+- **Evidence:** `src/features/eval` context + header/table/upsert-suite/delete-suite + suite detail (prompt card, cases table with add/edit/delete/reorder, run button, runs history with pass rate/delta/Regression/Improved/Matches baseline badges) + upsert/delete case & edit suite modals; 3 test files / 16 tests passing (all states, validation incl. json_field path, reorder call, run button disabled/spinner); tsc/lint clean.
 
-### [ ] TASK-2.5 — Eval run detail UI + baseline action
+### [x] TASK-2.5 — Eval run detail UI + baseline action
 
 - **Depends:** 2.4 · **Spec:** AGENTS.md §10
 - **Files:** Create `src/routes/_authenicated/w/$workspaceSlug/eval-runs/$evalRunId.tsx`, `src/features/eval-run/` (context/components/`__test__/`); update overview card to show latest eval pass rate.
 - **Deliverable:** per-case results table (input, expected, actual, status, reason, latency), regression alert banner with delta vs baseline, "Set as baseline" button, link back to suite.
 - **Steps:** [ ] failing component tests → [ ] FAIL → [ ] implement → [ ] PASS → [ ] commit `feat(ui): eval run detail and baseline`
 - **Gate:** regression banner shows `-25.0pp` on the seeded regressed run; baseline button triggers invalidation.
-- **Evidence:** <!-- paste real outputs -->
+- **Evidence:** `src/features/eval-run` view tests: regression alert `-25.0pp`, pass rate 3/4, per-case input/expected/actual/status/reason/latency, Set as baseline mutation, Baseline disabled, Matches baseline 0.0pp, Improved +50.0pp, no baseline state, loading/error. Overview now queries `eval.latestPassRate` (procedure test added: 8/8 eval integration tests). tsc/lint clean.
 
 ---
 
 ## Phase 3 — Seed, e2e, deploy, README
 
-### [ ] TASK-3.1 — Seed and daily demo reset
+### [x] TASK-3.1 — Seed and daily demo reset
 
 - **Depends:** 2.5, 1.8 · **Spec:** AGENTS.md §11
 - **Files:** Create `src/db/seed.ts`, `src/db/demo-reset.ts`; add `db:seed` / `demo:reset` scripts (done in 0.1); integration test `src/db/__test__/seed.test.ts`.

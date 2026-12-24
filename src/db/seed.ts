@@ -5,6 +5,10 @@ import {
   agentKeys,
   agents,
   approvals,
+  evalCases,
+  evalResults,
+  evalRuns,
+  evalSuites,
   runEvents,
   runs,
   user,
@@ -461,6 +465,266 @@ export const seedDemoData = async (): Promise<SeedResult> => {
       });
     }
   }
+
+  const evalSuite = await (async () => {
+    const [suite] = await db
+      .insert(evalSuites)
+      .values({
+        workspaceId,
+        name: "Support reply quality",
+        description:
+          "Checks support replies against tone, policy and structured output.",
+        systemPrompt: "You are a concise support agent.",
+      })
+      .returning();
+    if (!suite) throw new Error("Failed to create demo eval suite");
+    await writeAudit(db, {
+      workspaceId,
+      actorUserId: demoUserId,
+      action: "eval.created",
+      targetType: "eval_suite",
+      targetId: suite.id,
+      metadata: { name: suite.name },
+    });
+    return suite;
+  })();
+
+  const seededCases = await db
+    .insert(evalCases)
+    .values([
+      {
+        suiteId: evalSuite.id,
+        name: "Exact thanks",
+        input: JSON.stringify({ mock_output: "Thanks, we're on it." }),
+        expected: "Thanks, we're on it.",
+        grader: "exact",
+        graderConfig: {},
+        position: 1,
+      },
+      {
+        suiteId: evalSuite.id,
+        name: "Contains refund window",
+        input: JSON.stringify({
+          mock_output: "We can process a refund within 30 days of purchase.",
+        }),
+        expected: "refund within 30 days",
+        grader: "contains",
+        graderConfig: {},
+        position: 2,
+      },
+      {
+        suiteId: evalSuite.id,
+        name: "Not contains cannot help",
+        input: JSON.stringify({
+          mock_output: "I can help with that request.",
+        }),
+        expected: "cannot help",
+        grader: "not_contains",
+        graderConfig: {},
+        position: 3,
+      },
+      {
+        suiteId: evalSuite.id,
+        name: "JSON verdict",
+        input: JSON.stringify({
+          mock_output: JSON.stringify({ verdict: true }),
+        }),
+        expected: "true",
+        grader: "json_field",
+        graderConfig: { path: "verdict" },
+        position: 4,
+      },
+    ])
+    .returning();
+
+  const caseOne = seededCases.find((item) => item.position === 1);
+  const caseTwo = seededCases.find((item) => item.position === 2);
+  const caseThree = seededCases.find((item) => item.position === 3);
+  const caseFour = seededCases.find((item) => item.position === 4);
+  if (!caseOne || !caseTwo || !caseThree || !caseFour) {
+    throw new Error("Missing seeded eval cases");
+  }
+
+  const baselineRun = await (async () => {
+    const [run] = await db
+      .insert(evalRuns)
+      .values({
+        workspaceId,
+        suiteId: evalSuite.id,
+        provider: "mock",
+        model: "mock-1",
+        systemPrompt: evalSuite.systemPrompt,
+        status: "completed",
+        passCount: 4,
+        failCount: 0,
+        total: 4,
+        isBaseline: true,
+        startedAt: at(2 * HOUR + 2000),
+        finishedAt: at(2 * HOUR),
+      })
+      .returning();
+    if (!run) throw new Error("Failed to create baseline eval run");
+    return run;
+  })();
+
+  await db.insert(evalResults).values([
+    {
+      evalRunId: baselineRun.id,
+      caseId: caseOne.id,
+      caseName: caseOne.name,
+      input: caseOne.input,
+      expected: caseOne.expected,
+      grader: caseOne.grader,
+      actualOutput: "Thanks, we're on it.",
+      status: "pass",
+      reason: null,
+      latencyMs: 14,
+    },
+    {
+      evalRunId: baselineRun.id,
+      caseId: caseTwo.id,
+      caseName: caseTwo.name,
+      input: caseTwo.input,
+      expected: caseTwo.expected,
+      grader: caseTwo.grader,
+      actualOutput: "We can process a refund within 30 days of purchase.",
+      status: "pass",
+      reason: null,
+      latencyMs: 9,
+    },
+    {
+      evalRunId: baselineRun.id,
+      caseId: caseThree.id,
+      caseName: caseThree.name,
+      input: caseThree.input,
+      expected: caseThree.expected,
+      grader: caseThree.grader,
+      actualOutput: "I can help with that request.",
+      status: "pass",
+      reason: null,
+      latencyMs: 7,
+    },
+    {
+      evalRunId: baselineRun.id,
+      caseId: caseFour.id,
+      caseName: caseFour.name,
+      input: caseFour.input,
+      expected: caseFour.expected,
+      grader: caseFour.grader,
+      actualOutput: '{"verdict":true}',
+      status: "pass",
+      reason: null,
+      latencyMs: 11,
+    },
+  ]);
+
+  const regressedRun = await (async () => {
+    const [run] = await db
+      .insert(evalRuns)
+      .values({
+        workspaceId,
+        suiteId: evalSuite.id,
+        provider: "mock",
+        model: "mock-1",
+        systemPrompt: evalSuite.systemPrompt,
+        status: "completed",
+        passCount: 3,
+        failCount: 1,
+        total: 4,
+        isBaseline: false,
+        startedAt: at(30 * MINUTE + 1500),
+        finishedAt: at(30 * MINUTE),
+      })
+      .returning();
+    if (!run) throw new Error("Failed to create regressed eval run");
+    return run;
+  })();
+
+  await db.insert(evalResults).values([
+    {
+      evalRunId: regressedRun.id,
+      caseId: caseOne.id,
+      caseName: caseOne.name,
+      input: caseOne.input,
+      expected: caseOne.expected,
+      grader: caseOne.grader,
+      actualOutput: "Thanks, we're on it.",
+      status: "pass",
+      reason: null,
+      latencyMs: 12,
+    },
+    {
+      evalRunId: regressedRun.id,
+      caseId: caseTwo.id,
+      caseName: caseTwo.name,
+      input: caseTwo.input,
+      expected: caseTwo.expected,
+      grader: caseTwo.grader,
+      actualOutput: "We can process a refund within 30 days of purchase.",
+      status: "pass",
+      reason: null,
+      latencyMs: 10,
+    },
+    {
+      evalRunId: regressedRun.id,
+      caseId: caseThree.id,
+      caseName: caseThree.name,
+      input: caseThree.input,
+      expected: caseThree.expected,
+      grader: caseThree.grader,
+      actualOutput: "I cannot help with that",
+      status: "fail",
+      reason: 'Output must not contain "cannot help"',
+      latencyMs: 8,
+    },
+    {
+      evalRunId: regressedRun.id,
+      caseId: caseFour.id,
+      caseName: caseFour.name,
+      input: caseFour.input,
+      expected: caseFour.expected,
+      grader: caseFour.grader,
+      actualOutput: '{"verdict":true}',
+      status: "pass",
+      reason: null,
+      latencyMs: 13,
+    },
+  ]);
+
+  await writeAudit(db, {
+    workspaceId,
+    actorUserId: demoUserId,
+    action: "eval.run_completed",
+    targetType: "eval_run",
+    targetId: baselineRun.id,
+    metadata: {
+      suiteId: evalSuite.id,
+      passCount: 4,
+      failCount: 0,
+      total: 4,
+    },
+  });
+  await writeAudit(db, {
+    workspaceId,
+    actorUserId: demoUserId,
+    action: "eval.baseline_set",
+    targetType: "eval_run",
+    targetId: baselineRun.id,
+    metadata: { suiteId: evalSuite.id },
+  });
+  await writeAudit(db, {
+    workspaceId,
+    actorUserId: demoUserId,
+    action: "eval.run_completed",
+    targetType: "eval_run",
+    targetId: regressedRun.id,
+    metadata: {
+      suiteId: evalSuite.id,
+      passCount: 3,
+      failCount: 1,
+      total: 4,
+    },
+  });
 
   return {
     skipped: false,

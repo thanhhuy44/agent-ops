@@ -8,6 +8,10 @@ import {
   agents,
   approvals,
   auditLogs,
+  evalCases,
+  evalResults,
+  evalRuns,
+  evalSuites,
   runs,
   user,
   workspaceMembers,
@@ -79,12 +83,64 @@ describe("demo seed and reset", () => {
     const audit = await db.select().from(auditLogs);
     expect(audit.length).toBeGreaterThan(0);
 
+    const suites = await db
+      .select()
+      .from(evalSuites)
+      .where(eq(evalSuites.workspaceId, workspace?.id ?? ""));
+    expect(suites).toHaveLength(1);
+    expect(suites[0]?.name).toBe("Support reply quality");
+    expect(suites[0]?.systemPrompt).toBe("You are a concise support agent.");
+    const cases = await db
+      .select()
+      .from(evalCases)
+      .where(eq(evalCases.suiteId, suites[0]?.id ?? ""));
+    expect(cases).toHaveLength(4);
+    expect(cases.map((item) => item.grader).sort()).toEqual([
+      "contains",
+      "exact",
+      "json_field",
+      "not_contains",
+    ]);
+
+    const evalRunRows = await db
+      .select()
+      .from(evalRuns)
+      .where(eq(evalRuns.suiteId, suites[0]?.id ?? ""));
+    expect(evalRunRows).toHaveLength(2);
+    const baseline = evalRunRows.find((row) => row.isBaseline);
+    expect(baseline?.passCount).toBe(4);
+    expect(baseline?.failCount).toBe(0);
+    expect(baseline?.total).toBe(4);
+    expect(baseline?.provider).toBe("mock");
+    expect(baseline?.model).toBe("mock-1");
+    expect(baseline?.status).toBe("completed");
+    const regressed = evalRunRows.find((row) => !row.isBaseline);
+    expect(regressed?.passCount).toBe(3);
+    expect(regressed?.failCount).toBe(1);
+    expect(regressed?.total).toBe(4);
+    expect(regressed?.status).toBe("completed");
+
+    const results = await db
+      .select()
+      .from(evalResults)
+      .where(eq(evalResults.evalRunId, regressed?.id ?? ""));
+    expect(results).toHaveLength(4);
+    const failedResult = results.find((row) => row.status === "fail");
+    expect(failedResult?.actualOutput).toBe("I cannot help with that");
+    expect(failedResult?.grader).toBe("not_contains");
+    expect(results.filter((row) => row.status === "pass")).toHaveLength(3);
+
+    const auditActions = audit.map((row) => row.action);
+    expect(auditActions).toContain("eval.run_completed");
+    expect(auditActions).toContain("eval.baseline_set");
+
     const second = await seedDemoData();
     expect(second.skipped).toBe(true);
     expect(await db.select({ total: count() }).from(runs)).toEqual([
       { total: 6 },
     ]);
     expect(await db.select().from(agents)).toHaveLength(2);
+    expect(await db.select().from(evalSuites)).toHaveLength(1);
   });
 
   it("resets only the demo user and restores the seeded state", async () => {
