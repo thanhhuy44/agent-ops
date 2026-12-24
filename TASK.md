@@ -173,9 +173,9 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done (Gate passed + evidence record
 - **Deliverable:** URL search filters (`page/limit/status/agentId/q` debounced 500ms), runs table with status badge and usage/cost, run detail timeline with expandable tool_call/tool_result JSON, 3s polling while `running` that stops on terminal state.
 - **Steps:** [ ] failing procedure + component tests → [ ] FAIL → [ ] implement → [ ] PASS → [ ] commit `feat(ui): runs list and timeline`
 - **Gate:** polling stops when run terminal; tests cover loading/empty/error/loaded states.
-- **Evidence:** <!-- paste real outputs -->
+- **Evidence:** `run.test.ts` 3/3 (filters/pagination/isolation, detail events+pending approvals ordered, stats); `src/features/run` 4 test files / 11 tests (loading/error/empty/loaded, debounced URL filter, detail timeline JSON, pending approvals); list polls 5s only while any row running, detail polls 3s while running (terminal → false); tsc/lint clean.
 
-### [ ] TASK-1.8 — Approvals queue UI + overview dashboard
+### [x] TASK-1.8 — Approvals queue UI + overview dashboard
 
 - **Depends:** 1.5, 1.7 · **Spec:** AGENTS.md §10
 - **Files:** Create `src/routes/_authenicated/w/$workspaceSlug/approvals/index.tsx`, `index.tsx` (overview), `src/features/approval/` (context/components/modals/`__test__/`); wire pending count badge in shell.

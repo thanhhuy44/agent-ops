@@ -59,9 +59,10 @@ const isActivePath = (
 };
 
 export const WorkspaceNav = (): React.ReactNode => {
-  const { workspace } = useShellContext();
+  const { workspace, pendingCountQuery } = useShellContext();
   const location = useLocation();
   const pathname = location.pathname;
+  const pendingCount = pendingCountQuery.data ?? 0;
 
   return (
     <nav
@@ -84,6 +85,14 @@ export const WorkspaceNav = (): React.ReactNode => {
           >
             <Icon className="size-4" aria-hidden="true" />
             {item.label}
+            {item.label === "Approvals" && pendingCount > 0 ? (
+              <span
+                aria-label={`${pendingCount} pending approvals`}
+                className="ml-auto rounded-full bg-primary px-1.5 py-0.5 text-xs font-medium text-primary-foreground"
+              >
+                {pendingCount}
+              </span>
+            ) : null}
           </Link>
         );
       })}

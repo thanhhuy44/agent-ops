@@ -57,6 +57,7 @@ const baseContext: ContextModule.ShellContextType = {
     mutate: vi.fn(),
     isPending: false,
   } as never,
+  pendingCountQuery: { data: 0, isLoading: false } as never,
   logoutMutation: {
     mutate: vi.fn(),
     isPending: false,
@@ -113,6 +114,15 @@ describe("Shell", () => {
     expect(screen.getByRole("link", { name: "Overview" })).not.toHaveAttribute(
       "aria-current",
     );
+  });
+
+  it("shows the pending approvals badge when count is non-zero", () => {
+    vi.spyOn(ContextModule, "useShellContext").mockReturnValue({
+      ...baseContext,
+      pendingCountQuery: { data: 3, isLoading: false } as never,
+    });
+    render(<WorkspaceNav />);
+    expect(screen.getByLabelText("3 pending approvals")).toHaveTextContent("3");
   });
 
   it("opens the create workspace modal from the switcher", async () => {

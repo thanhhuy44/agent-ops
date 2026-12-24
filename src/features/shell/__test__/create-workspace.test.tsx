@@ -15,6 +15,7 @@ const baseContext = (): ContextModule.ShellContextType => ({
     mutate: vi.fn(),
     isPending: false,
   } as never,
+  pendingCountQuery: { data: 0, isLoading: false } as never,
   logoutMutation: { mutate: vi.fn(), isPending: false } as never,
 });
 

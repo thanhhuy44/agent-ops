@@ -55,6 +55,7 @@ export interface ShellContextType {
     Error,
     { name: string }
   >;
+  pendingCountQuery: UseQueryResult<number, Error>;
   logoutMutation: UseMutationResult<void, Error, void>;
 }
 
@@ -76,6 +77,12 @@ export const ShellContextProvider = ({
   const queryClient = useQueryClient();
 
   const workspacesQuery = useQuery(orpc.workspace.listMine.queryOptions());
+  const pendingCountQuery = useQuery({
+    ...orpc.approval.pendingCount.queryOptions({
+      input: { workspaceSlug: workspace.slug },
+    }),
+    refetchInterval: 10_000,
+  });
 
   const createWorkspaceMutation = useMutation(
     orpc.workspace.create.mutationOptions({
@@ -122,6 +129,7 @@ export const ShellContextProvider = ({
         setAction,
         workspacesQuery,
         createWorkspaceMutation,
+        pendingCountQuery,
         logoutMutation,
       }}
     >

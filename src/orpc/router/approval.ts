@@ -1,5 +1,5 @@
 import { ORPCError } from "@orpc/server";
-import { and, asc, count, desc, eq, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, type SQL } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/db";
@@ -58,6 +58,7 @@ export const approvalRouter = {
         page: z.number().int().positive().default(1),
         limit: z.number().int().positive().max(LIMITS.pageMax).default(20),
         status: approvalStatusSchema.optional(),
+        history: z.boolean().optional(),
       }),
     )
     .handler(async ({ input, context }) => {
@@ -67,11 +68,17 @@ export const approvalRouter = {
       );
       await sweepExpiredApprovals(access.workspace.id);
 
-      const status = input.status ?? "pending";
+      const status = input.status ?? (input.history ? null : "pending");
       const conditions: SQL[] = [
         eq(approvals.workspaceId, access.workspace.id),
-        eq(approvals.status, status),
       ];
+      if (status) {
+        conditions.push(eq(approvals.status, status));
+      } else {
+        conditions.push(
+          inArray(approvals.status, ["approved", "rejected", "expired"]),
+        );
+      }
       const whereClause = and(...conditions);
       const offset = (input.page - 1) * input.limit;
       const orderBy =

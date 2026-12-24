@@ -1,14 +1,31 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-const OverviewPage = (): React.ReactNode => {
-  return (
-    <div className="space-y-2">
-      <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
-      <p className="text-sm text-muted-foreground">Workspace overview.</p>
-    </div>
-  );
+import { OverviewPage } from "@/features/overview";
+import { orpc } from "@/orpc/client";
+
+const OverviewRoute = (): React.ReactNode => {
+  return <OverviewPage />;
 };
 
 export const Route = createFileRoute("/_authenicated/w/$workspaceSlug/")({
-  component: OverviewPage,
+  loader: async ({ context, params }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(
+        orpc.run.stats.queryOptions({
+          input: { workspaceSlug: params.workspaceSlug },
+        }),
+      ),
+      context.queryClient.ensureQueryData(
+        orpc.approval.pendingCount.queryOptions({
+          input: { workspaceSlug: params.workspaceSlug },
+        }),
+      ),
+      context.queryClient.ensureQueryData(
+        orpc.run.list.queryOptions({
+          input: { workspaceSlug: params.workspaceSlug, page: 1, limit: 5 },
+        }),
+      ),
+    ]);
+  },
+  component: OverviewRoute,
 });
