@@ -137,9 +137,9 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done (Gate passed + evidence record
 - **Deliverable:** API-key bearer middleware (prefix lookup + timing-safe hash, `lastUsedAt`, `401 invalid_api_key`); `POST /api/v1/runs` with `externalId` idempotency (201 new / 200 existing), `input` any JSON, `metadata`, zod/size limits (413 `payload_too_large`, 415 `unsupported_media_type`, 422 `validation_error`), error envelope `{ error: { code, message, details } }`, OpenAPI JSON at `/api/v1/openapi.json`.
 - **Steps:** [ ] failing integration tests (401, 413, 415, 422, idempotent externalId, audit) → [ ] FAIL → [ ] implement → [ ] PASS → [ ] commit `feat(ingestion): API key auth and run creation`
 - **Gate:** all §7 error codes asserted; `/api/v1/openapi.json` contains run creation path.
-- **Evidence:** <!-- paste real outputs -->
+- **Evidence:** `ingestion-runs.test.ts` 8/8 passed against real Postgres: 401 invalid_api_key (missing/malformed/revoked), lastUsedAt update, 201 run create, 200 externalId replay idempotent, per-agent externalId uniqueness, 422 validation_error with issues, 415 unsupported_media_type, 413 payload_too_large >256KB, OpenAPI JSON includes `/runs`; tsc/lint clean.
 
-### [ ] TASK-1.4 — Ingestion events and finish endpoints
+### [x] TASK-1.4 — Ingestion events and finish endpoints
 
 - **Depends:** 1.3 · **Spec:** AGENTS.md §7
 - **Files:** Modify `src/orpc/router/ingestion.ts`, `src/lib/api/limits.ts`; create `src/orpc/router/__test__/ingestion-events.test.ts`.
