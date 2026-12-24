@@ -119,9 +119,9 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done (Gate passed + evidence record
 - **Deliverable:** tables and enums per §6 including partial unique indexes (`runs(agentId, externalId)` where externalId not null; `agent_keys.agentId` unique), `costMicroUsd` bigint number mode, indexes on workspace/status/time; migration applied.
 - **Steps:** [ ] failing schema/index test → [ ] FAIL → [ ] implement + migration → [ ] `bun run db:generate && bun run db:migrate && bun run test` PASS → [ ] commit `feat(db): agents, keys, runs, events and approvals`
 - **Gate:** fresh migration clean; partial indexes present in `\d` output.
-- **Evidence:** <!-- paste real outputs -->
+- **Evidence:** migration `drizzle/0002_broad_fantastic_four.sql` applied; `\d runs` shows `runs_agent_external_id_unique` with `WHERE external_id IS NOT NULL`; `\d agent_keys` shows unique `agent_id` + `key_hash`; schema tests 3/3 passed.
 
-### [ ] TASK-1.2 — API key crypto + agents oRPC procedures
+### [x] TASK-1.2 — API key crypto + agents oRPC procedures
 
 - **Depends:** 1.1 · **Spec:** AGENTS.md §6, §8
 - **Files:** Create `src/lib/api-keys/keys.ts`, `src/lib/api-keys/__test__/keys.test.ts`, `src/orpc/router/agent.ts`, `src/orpc/router/__test__/agent.test.ts`; register `agentRouter`.
