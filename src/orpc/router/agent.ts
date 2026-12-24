@@ -62,7 +62,7 @@ const toAgentWithKey = (row: AgentRow) => ({
         keyPrefix: row.keyPrefix,
         lastUsedAt: row.lastUsedAt,
         revokedAt: row.revokedAt,
-        createdAt: row.keyCreatedAt,
+        createdAt: row.keyCreatedAt ?? row.createdAt,
       }
     : null,
 });

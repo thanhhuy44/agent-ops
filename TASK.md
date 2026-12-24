@@ -155,9 +155,9 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done (Gate passed + evidence record
 - **Deliverable:** ingest `POST /api/v1/runs/{runId}/approvals` and `GET /api/v1/approvals/{approvalId}`; internal `approval.list/pendingCount/get/decide`; lazy expiry sweep + one audit row per transition; conditional `UPDATE ... WHERE status='pending'` so concurrent double-decide → second 409 `approval_not_pending`; `expiresInSeconds` 60–604800 default 86400.
 - **Steps:** [ ] failing tests (expiry, concurrency, audit, ingest/poll isolation) → [ ] FAIL → [ ] implement → [ ] PASS → [ ] commit `feat(approvals): ingest, poll, decisions and expiry`
 - **Gate:** two simultaneous decide calls produce exactly one 200 and one 409; expired approval not decidable.
-- **Evidence:** <!-- paste real outputs -->
+- **Evidence:** `expiry.test.ts` (sweep once, audit once, active untouched) + `ingestion-approvals.test.ts` 5/5 passed: create/poll/expiry/isolation, pending oldest-first + history newest-first, decide audit + approval_not_pending, concurrent decide exactly one fulfilled + one rejection, expired-before-decide rejected + audit once. 6/6 tests, tsc/lint clean.
 
-### [ ] TASK-1.6 — Agents UI (one-time key, rotate, revoke)
+### [x] TASK-1.6 — Agents UI (one-time key, rotate, revoke)
 
 - **Depends:** 1.2, 0.4 · **Spec:** AGENTS.md §8, §10
 - **Files:** Create `src/routes/_authenicated/w/$workspaceSlug/agents/index.tsx`, `src/features/agent/` (context/components/modals/`__test__/`); update nav link.
