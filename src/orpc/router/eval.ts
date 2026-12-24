@@ -481,6 +481,30 @@ export const evalRouter = {
       }),
   },
 
+  latestPassRate: protectedProcedure
+    .input(z.object({ workspaceSlug: workspaceSlugSchema }))
+    .handler(async ({ input, context }) => {
+      const access = await requireWorkspaceAccess(
+        context.user.id,
+        input.workspaceSlug,
+      );
+      const [row] = await db
+        .select({ passCount: evalRuns.passCount, total: evalRuns.total })
+        .from(evalRuns)
+        .where(
+          and(
+            eq(evalRuns.workspaceId, access.workspace.id),
+            eq(evalRuns.status, "completed"),
+          ),
+        )
+        .orderBy(desc(evalRuns.finishedAt), desc(evalRuns.startedAt))
+        .limit(1);
+      if (!row || row.total <= 0) {
+        return null;
+      }
+      return Math.round((row.passCount / row.total) * 1000) / 10;
+    }),
+
   run: protectedProcedure
     .input(
       z.object({

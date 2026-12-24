@@ -498,6 +498,43 @@ describe("eval procedures", () => {
     ).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 
+  it("returns the latest completed eval pass rate for the overview", async () => {
+    const { client, workspaceSlug } = await setup();
+    expect(await client.eval.latestPassRate({ workspaceSlug })).toBeNull();
+
+    const suite = await createSuiteWithCases(
+      client,
+      workspaceSlug,
+      "Overview rate suite",
+      [seedCases[3]],
+    );
+    const failedRun = await client.eval.run({
+      workspaceSlug,
+      suiteId: suite.id,
+    });
+    expect(failedRun.status).toBe("completed");
+
+    const passingSuite = await client.eval.create({
+      workspaceSlug,
+      name: "Passing overview suite",
+    });
+    await client.eval.cases.upsert({
+      workspaceSlug,
+      suiteId: passingSuite.id,
+      name: "passes",
+      grader: "exact",
+      input: JSON.stringify({ mock_output: "ok" }),
+      expected: "ok",
+    });
+    const passingRun = await client.eval.run({
+      workspaceSlug,
+      suiteId: passingSuite.id,
+    });
+    expect(passingRun.passCount).toBe(1);
+
+    expect(await client.eval.latestPassRate({ workspaceSlug })).toBe(100);
+  });
+
   it("records provider timeouts as failed cases without failing the run", async () => {
     const { client, workspaceSlug } = await setup();
     const suite = await createSuiteWithCases(

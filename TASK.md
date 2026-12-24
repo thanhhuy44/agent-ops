@@ -213,9 +213,9 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done (Gate passed + evidence record
 - **Deliverable:** suite `list/get/create/update/delete`, case `upsert/delete/reorder`, `run({suiteId})`, `runs.listBySuite`, `getRun`, `setBaseline` (transactional baseline swap + audit); stale `running` sweep (>2min → failed `interrupted`); workspace single-flight partial index → 409 `eval_in_progress`; process-wide max 2 → 429 `server_busy`; 400 `suite_empty`; sequential execution with per-case and 60s suite deadline (`suite_timeout`); completed run stores pass/fail counts, results and audit.
 - **Steps:** [ ] failing integration tests (all errors, timeouts with small env caps, baseline swap, single-flight conflict, audit) → [ ] FAIL → [ ] implement → [ ] PASS → [ ] commit `feat(eval): procedures and run execution gate`
 - **Gate:** 409/429/400 paths asserted; suite-wide abort leaves failed cases recorded.
-- **Evidence:** <!-- paste real outputs -->
+- **Evidence:** `eval.test.ts` 7/7 passed against real Postgres: suite/case CRUD + role checks + 20-case cap + reorder/delete reindex + isolation; mock run 4/4 results stored; empty suite `suite_empty`; running row `eval_in_progress`; stale >2min swept to failed/interrupted; process-wide slot cap `server_busy` without row; transactional baseline swap + audit; provider timeout `provider_error:` failed cases; suite deadline marks all remaining `suite_timeout` on completed run. tsc/lint clean.
 
-### [ ] TASK-2.4 — Eval suites UI + case editor
+### [x] TASK-2.4 — Eval suites UI + case editor
 
 - **Depends:** 2.3, 0.4 · **Spec:** AGENTS.md §10
 - **Files:** Create `src/routes/_authenicated/w/$workspaceSlug/evals/index.tsx`, `evals/$suiteId.tsx`, `src/features/eval/` (context/components/modals/`__test__/`).

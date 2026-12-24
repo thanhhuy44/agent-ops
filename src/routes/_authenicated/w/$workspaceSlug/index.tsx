@@ -25,6 +25,11 @@ export const Route = createFileRoute("/_authenicated/w/$workspaceSlug/")({
           input: { workspaceSlug: params.workspaceSlug, page: 1, limit: 5 },
         }),
       ),
+      context.queryClient.ensureQueryData(
+        orpc.eval.latestPassRate.queryOptions({
+          input: { workspaceSlug: params.workspaceSlug },
+        }),
+      ),
     ]);
   },
   component: OverviewRoute,

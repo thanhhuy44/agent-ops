@@ -1,16 +1,51 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod";
 
-const EvalDetailPage = (): React.ReactNode => {
+import { EvalDetailPage } from "@/features/eval/detail";
+import { orpc } from "@/orpc/client";
+
+export const evalSuiteDetailSearchSchema = z.object({
+  page: z.number().int().positive().default(1).catch(1),
+  limit: z.number().int().positive().max(100).default(10).catch(10),
+});
+
+export type EvalSuiteDetailSearchParams = z.infer<
+  typeof evalSuiteDetailSearchSchema
+>;
+
+const EvalSuiteDetailRoute = (): React.ReactNode => {
+  const params = Route.useParams();
   return (
-    <div className="space-y-2">
-      <h1 className="text-2xl font-semibold tracking-tight">Eval suite</h1>
-      <p className="text-sm text-muted-foreground">Suite details.</p>
-    </div>
+    <EvalDetailPage
+      workspaceSlug={params.workspaceSlug}
+      suiteId={params.suiteId}
+    />
   );
 };
 
 export const Route = createFileRoute(
   "/_authenicated/w/$workspaceSlug/evals/$suiteId",
 )({
-  component: EvalDetailPage,
+  validateSearch: evalSuiteDetailSearchSchema,
+  loaderDeps: ({ search }) => search,
+  loader: async ({ context, params, deps }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(
+        orpc.eval.get.queryOptions({
+          input: { workspaceSlug: params.workspaceSlug, id: params.suiteId },
+        }),
+      ),
+      context.queryClient.ensureQueryData(
+        orpc.eval.runs.listBySuite.queryOptions({
+          input: {
+            workspaceSlug: params.workspaceSlug,
+            suiteId: params.suiteId,
+            page: deps.page,
+            limit: deps.limit,
+          },
+        }),
+      ),
+    ]);
+  },
+  component: EvalSuiteDetailRoute,
 });

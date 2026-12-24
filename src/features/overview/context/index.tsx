@@ -44,6 +44,11 @@ export const OverviewContextProvider = ({
       input: { workspaceSlug, page: 1, limit: 5 },
     }),
   );
+  const latestEvalQuery = useQuery(
+    orpc.eval.latestPassRate.queryOptions({
+      input: { workspaceSlug },
+    }),
+  );
 
   return (
     <OverviewContext.Provider
@@ -52,8 +57,8 @@ export const OverviewContextProvider = ({
         statsQuery,
         pendingCountQuery,
         recentRunsQuery,
-        latestEvalPassRate: null,
-        latestEvalLoading: false,
+        latestEvalPassRate: latestEvalQuery.data ?? null,
+        latestEvalLoading: latestEvalQuery.isLoading,
       }}
     >
       {children}
