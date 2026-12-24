@@ -1,16 +1,27 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-const RunDetailPage = (): React.ReactNode => {
+import { RunDetailPage } from "@/features/run/detail";
+import { orpc } from "@/orpc/client";
+
+const RunDetailRoute = (): React.ReactNode => {
+  const params = Route.useParams();
   return (
-    <div className="space-y-2">
-      <h1 className="text-2xl font-semibold tracking-tight">Run detail</h1>
-      <p className="text-sm text-muted-foreground">Run timeline.</p>
-    </div>
+    <RunDetailPage workspaceSlug={params.workspaceSlug} runId={params.runId} />
   );
 };
 
 export const Route = createFileRoute(
   "/_authenicated/w/$workspaceSlug/runs/$runId",
 )({
-  component: RunDetailPage,
+  loader: async ({ context, params }) => {
+    await context.queryClient.ensureQueryData(
+      orpc.run.get.queryOptions({
+        input: {
+          workspaceSlug: params.workspaceSlug,
+          id: params.runId,
+        },
+      }),
+    );
+  },
+  component: RunDetailRoute,
 });

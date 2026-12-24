@@ -164,9 +164,9 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done (Gate passed + evidence record
 - **Deliverable:** agents table + create/edit/delete modals, one-time API key reveal modal on create/rotate, rotate/revoke confirm actions, empty/loading/error states, URL search filters.
 - **Steps:** [ ] failing component tests → [ ] FAIL → [ ] implement → [ ] `bun run lint && bun run test && bun run typecheck` PASS → [ ] commit `feat(ui): agent management and API key reveal`
 - **Gate:** context-mocked tests cover key-once modal and actions; no direct data fetching in components.
-- **Evidence:** <!-- paste real outputs -->
+- **Evidence:** `src/features/agent` context + header/filter/table/upsert/confirm/key-reveal modals; 5 test files / 18 tests passing (loading/error/empty/loaded, debounced URL search, create/edit validation, rotate/revoke/delete confirms, key-once copy); components consume only `useAgentContext`; tsc/lint clean.
 
-### [ ] TASK-1.7 — Runs list and timeline detail UI
+### [x] TASK-1.7 — Runs list and timeline detail UI
 
 - **Depends:** 1.4, 0.4 · **Spec:** AGENTS.md §8, §10
 - **Files:** Create `src/routes/_authenicated/w/$workspaceSlug/runs/index.tsx`, `runs/$runId.tsx`, `src/features/run/` (context/components/`__test__/`); add `run.list/get` procedures in `src/orpc/router/run.ts`.
