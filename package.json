@@ -6,7 +6,7 @@
     "dev": "vite dev --port 3000",
     "generate-routes": "tsr generate",
     "build": "vite build",
-    "start": "node .output/server/index.mjs",
+    "start": "node --env-file-if-exists=.env.local --env-file-if-exists=.env .output/server/index.mjs",
     "preview": "vite preview",
     "lint": "eslint --ignore-pattern \".output/**\"",
     "format": "prettier --write . && eslint --fix",
@@ -20,7 +20,7 @@
     "db:pull": "drizzle-kit pull",
     "db:studio": "drizzle-kit studio",
     "typecheck": "tsc --noEmit",
-    "test:e2e": "playwright test",
+    "test:e2e": "bun run db:migrate && bun run demo:reset && playwright test",
     "db:seed": "bun src/db/seed.ts",
     "demo:reset": "bun src/db/demo-reset.ts"
   },

@@ -12,3 +12,7 @@ docs/superpowers
 .vinxi
 __unconfig*
 
+
+test-results
+playwright-report
+.superpowers

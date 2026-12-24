@@ -246,7 +246,7 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done (Gate passed + evidence record
 - **Gate:** seed twice creates no duplicates; reset restores 2 pending approvals and baseline/regressed runs; other users untouched.
 - **Evidence:** `src/db/__test__/seed.test.ts` 3/3 passed: idempotent skip (no duplicate runs/agents/suites), 6 runs (3 succeeded/1 failed/2 running), 6 approvals (2 pending/2 approved/1 rejected/1 expired), 4 deterministic eval cases with all graders, baseline 4/4 + regressed 3/4 with case-3 actualOutput `I cannot help with that`, eval audit rows; reset restores state and leaves another user/workspace untouched; empty `SEED_DEMO_EMAIL` refused. CLI verified: `bun run db:seed` skips second time; `bun run demo:reset` restores 1 suite/4 cases/1 baseline/2 pending approvals on local Postgres.
 
-### [ ] TASK-3.2 — Playwright e2e for the 3 critical flows
+### [x] TASK-3.2 — Playwright e2e for the 3 critical flows
 
 - **Depends:** 3.1 · **Spec:** AGENTS.md §12, §13
 - **Files:** Create `e2e/runs.spec.ts`, `e2e/approvals.spec.ts`, `e2e/evals.spec.ts`; extend `playwright.config.ts`; `test:e2e` script.
