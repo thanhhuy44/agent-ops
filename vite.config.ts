@@ -7,7 +7,7 @@ import { defineConfig } from "vite";
 
 const config = defineConfig({
   resolve: { tsconfigPaths: true },
-  plugins: [devtools(), tailwindcss(), tanstackStart(), nitro(), viteReact()],
+  plugins: [devtools(), tailwindcss(), tanstackStart(), nitro({ preset: "node-server" }), viteReact()],
 });
 
 export default config;

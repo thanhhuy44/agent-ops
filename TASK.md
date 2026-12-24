@@ -182,13 +182,13 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done (Gate passed + evidence record
 - **Deliverable:** pending/history tabs, approve/reject modal with optional reason (≤500), invalidations of approval list/count/run detail; overview cards (running runs, pending approvals, failed runs 24h, latest eval pass rate placeholder → real in 2.5) + recent runs table.
 - **Steps:** [ ] failing component tests → [ ] FAIL → [ ] implement → [ ] PASS → [ ] commit `feat(ui): approvals queue and overview`
 - **Gate:** badge count matches `approval.pendingCount`; decision updates history and invalidates queries.
-- **Evidence:** <!-- paste real outputs -->
+- **Evidence:** approval history listing test + `src/features/approval` (tabs/table/decision modal: loading/error/empty/pending/history, reason ≤500 validation, invalidation of list/pendingCount/run.get/run.stats) + `src/features/overview` cards (running/pending/failed24h/latest eval placeholder, links) + recent runs; shell pending badge wired to `approval.pendingCount` (10s refresh) with nav badge test. 25 tests across approval/overview/shell passed; tsc/lint clean. Latest eval pass-rate is wired in TASK-2.5.
 
 ---
 
 ## Phase 2 — Evals
 
-### [ ] TASK-2.1 — Eval schema and partial unique indexes
+### [x] TASK-2.1 — Eval schema and partial unique indexes
 
 - **Depends:** 0.2 · **Spec:** AGENTS.md §6
 - **Files:** Create `src/db/schema/eval-suite.ts`, `eval-case.ts`, `eval-run.ts`, `eval-result.ts`; modify `src/db/schema/index.ts`, `relations.ts`; generate migration.

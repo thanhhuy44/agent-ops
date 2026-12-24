@@ -5,6 +5,10 @@ import { agents } from "./agent";
 import { agentKeys } from "./agent-key";
 import { approvals } from "./approval";
 import { auditLogs } from "./audit-log";
+import { evalCases } from "./eval-case";
+import { evalResults } from "./eval-result";
+import { evalRuns } from "./eval-run";
+import { evalSuites } from "./eval-suite";
 import { runs } from "./run";
 import { runEvents } from "./run-event";
 import { session } from "./session";
@@ -45,6 +49,8 @@ export const workspacesRelations = relations(workspaces, ({ many }) => ({
   runs: many(runs),
   runEvents: many(runEvents),
   approvals: many(approvals),
+  evalSuites: many(evalSuites),
+  evalRuns: many(evalRuns),
 }));
 
 export const workspaceMembersRelations = relations(
@@ -148,5 +154,44 @@ export const approvalsRelations = relations(approvals, ({ one }) => ({
   decider: one(user, {
     fields: [approvals.decidedBy],
     references: [user.id],
+  }),
+}));
+
+export const evalSuitesRelations = relations(evalSuites, ({ one, many }) => ({
+  workspace: one(workspaces, {
+    fields: [evalSuites.workspaceId],
+    references: [workspaces.id],
+  }),
+  cases: many(evalCases),
+  runs: many(evalRuns),
+}));
+
+export const evalCasesRelations = relations(evalCases, ({ one }) => ({
+  suite: one(evalSuites, {
+    fields: [evalCases.suiteId],
+    references: [evalSuites.id],
+  }),
+}));
+
+export const evalRunsRelations = relations(evalRuns, ({ one, many }) => ({
+  workspace: one(workspaces, {
+    fields: [evalRuns.workspaceId],
+    references: [workspaces.id],
+  }),
+  suite: one(evalSuites, {
+    fields: [evalRuns.suiteId],
+    references: [evalSuites.id],
+  }),
+  results: many(evalResults),
+}));
+
+export const evalResultsRelations = relations(evalResults, ({ one }) => ({
+  evalRun: one(evalRuns, {
+    fields: [evalResults.evalRunId],
+    references: [evalRuns.id],
+  }),
+  case: one(evalCases, {
+    fields: [evalResults.caseId],
+    references: [evalCases.id],
   }),
 }));
