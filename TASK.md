@@ -146,9 +146,9 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done (Gate passed + evidence record
 - **Deliverable:** `POST /api/v1/runs/{runId}/events` (`message|tool_call|tool_result|error`, `name` required for tool types, payload default `{}`, 409 `run_finished` on terminal run); `POST /api/v1/runs/{runId}/finish` (`succeeded|failed`, output/error exclusivity 422, usage `{inputTokens,outputTokens,costMicroUsd}`, idempotent same status 200, conflicting 409 `run_already_finished`); mismatched agent → 404.
 - **Steps:** [ ] failing tests for event types, terminal conflicts, finish idempotency/usage → [ ] FAIL → [ ] implement → [ ] PASS → [ ] commit `feat(ingestion): events and run finish`
 - **Gate:** every §7 status code covered; usage stored on run.
-- **Evidence:** <!-- paste real outputs -->
+- **Evidence:** `ingestion-events.test.ts` 5/5 passed: all 4 event types + tool name requirement, payload default, 413 oversized payload, 404 mismatched/unknown, 409 run_finished, finish output/error exclusivity 422, usage stored, idempotent 200 same status, 409 run_already_finished. tsc/lint clean.
 
-### [ ] TASK-1.5 — Approval backend: ingest request, poll, UI procedures, expiry
+### [x] TASK-1.5 — Approval backend: ingest request, poll, UI procedures, expiry
 
 - **Depends:** 1.4 · **Spec:** AGENTS.md §6, §7, §8
 - **Files:** Create `src/lib/approvals/expiry.ts`, `src/orpc/router/approval.ts`, tests `src/orpc/router/__test__/ingestion-approvals.test.ts`, `src/lib/approvals/__test__/expiry.test.ts`; add approval endpoints to `src/orpc/router/ingestion.ts`.

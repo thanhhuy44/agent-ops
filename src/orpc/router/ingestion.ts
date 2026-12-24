@@ -2,10 +2,11 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/db";
-import { runEvents, runs } from "@/db/schema";
+import { approvals, runEvents, runs } from "@/db/schema";
 import { ingestionProcedure } from "@/lib/api-keys/middleware";
 import { apiError } from "@/lib/api/errors";
 import { assertJsonBytes } from "@/lib/api/limits";
+import { sweepExpiredApprovals } from "@/lib/approvals/expiry";
 import { writeAudit } from "@/lib/audit/write";
 import { isUniqueViolation } from "@/lib/db/errors";
 import { LIMITS } from "@/lib/limits";
@@ -381,10 +382,169 @@ const finishRun = ingestionProcedure
     };
   });
 
+const requestApprovalBodySchema = z.object({
+  toolName: z.string().trim().min(1).max(LIMITS.name),
+  arguments: z.unknown().optional(),
+  summary: z.string().trim().max(LIMITS.description).optional(),
+  expiresInSeconds: z.number().int().min(60).max(604800).default(86400),
+});
+
+const approvalCreatedOutputSchema = z.object({
+  status: z.literal(201),
+  body: z.object({
+    id: z.string(),
+    status: z.literal("pending"),
+    expiresAt: z.string(),
+  }),
+});
+
+const approvalPollOutputSchema = z.object({
+  status: z.literal(200),
+  body: z.object({
+    id: z.string(),
+    status: z.enum(["pending", "approved", "rejected", "expired"]),
+    toolName: z.string(),
+    decisionReason: z.string().nullable(),
+    decidedAt: z.string().nullable(),
+    expiresAt: z.string(),
+  }),
+});
+
+const requestApproval = ingestionProcedure
+  .route({
+    method: "POST",
+    path: "/runs/{runId}/approvals",
+    inputStructure: "detailed",
+    outputStructure: "detailed",
+    successStatus: 201,
+    summary: "Request human approval",
+  })
+  .input(
+    z.object({
+      params: z.object({ runId: z.string().uuid() }),
+      body: requestApprovalBodySchema,
+    }),
+  )
+  .output(approvalCreatedOutputSchema)
+  .handler(async ({ input, context }) => {
+    const [run] = await db
+      .select()
+      .from(runs)
+      .where(
+        and(
+          eq(runs.id, input.params.runId),
+          eq(runs.agentId, context.agent.id),
+        ),
+      )
+      .limit(1);
+
+    if (!run) {
+      throw apiError("not_found", 404, "Run not found");
+    }
+    if (run.status !== "running") {
+      throw apiError("run_finished", 409, "Run is already finished");
+    }
+
+    const args = input.body.arguments ?? {};
+    assertJsonBytes(args, LIMITS.approvalArgumentsBytes, "arguments");
+    const expiresAt = new Date(Date.now() + input.body.expiresInSeconds * 1000);
+    const summary =
+      input.body.summary && input.body.summary.length > 0
+        ? input.body.summary
+        : null;
+
+    const [created] = await db
+      .insert(approvals)
+      .values({
+        workspaceId: context.agent.workspaceId,
+        runId: run.id,
+        toolName: input.body.toolName,
+        arguments: args,
+        summary,
+        status: "pending",
+        expiresAt,
+      })
+      .returning();
+
+    if (!created) {
+      throw apiError("internal_error", 500, "Failed to create approval");
+    }
+
+    return {
+      status: 201,
+      body: {
+        id: created.id,
+        status: "pending",
+        expiresAt: created.expiresAt.toISOString(),
+      },
+    };
+  });
+
+const pollApproval = ingestionProcedure
+  .route({
+    method: "GET",
+    path: "/approvals/{approvalId}",
+    inputStructure: "detailed",
+    outputStructure: "detailed",
+    successStatus: 200,
+    summary: "Poll an approval",
+  })
+  .input(
+    z.object({
+      params: z.object({ approvalId: z.string().uuid() }),
+    }),
+  )
+  .output(approvalPollOutputSchema)
+  .handler(async ({ input, context }) => {
+    const [owned] = await db
+      .select({ id: approvals.id })
+      .from(approvals)
+      .innerJoin(runs, eq(approvals.runId, runs.id))
+      .where(
+        and(
+          eq(approvals.id, input.params.approvalId),
+          eq(runs.agentId, context.agent.id),
+        ),
+      )
+      .limit(1);
+
+    if (!owned) {
+      throw apiError("not_found", 404, "Approval not found");
+    }
+
+    await sweepExpiredApprovals(context.agent.workspaceId);
+
+    const [approval] = await db
+      .select()
+      .from(approvals)
+      .where(eq(approvals.id, input.params.approvalId))
+      .limit(1);
+
+    if (!approval) {
+      throw apiError("not_found", 404, "Approval not found");
+    }
+
+    return {
+      status: 200,
+      body: {
+        id: approval.id,
+        status: approval.status,
+        toolName: approval.toolName,
+        decisionReason: approval.decisionReason ?? null,
+        decidedAt: approval.decidedAt ? approval.decidedAt.toISOString() : null,
+        expiresAt: approval.expiresAt.toISOString(),
+      },
+    };
+  });
+
 export const ingestionRouter = {
   runs: {
     create: createRun,
     appendEvent,
     finish: finishRun,
+  },
+  approvals: {
+    request: requestApproval,
+    poll: pollApproval,
   },
 };

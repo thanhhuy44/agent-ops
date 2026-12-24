@@ -1,4 +1,5 @@
 import { agentRouter } from "./agent";
+import { approvalRouter } from "./approval";
 import { auditRouter } from "./audit";
 import { memberRouter } from "./member";
 import { workspaceRouter } from "./workspace";
@@ -8,4 +9,5 @@ export default {
   member: memberRouter,
   audit: auditRouter,
   agent: agentRouter,
+  approval: approvalRouter,
 };
