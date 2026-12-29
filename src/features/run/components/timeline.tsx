@@ -47,7 +47,7 @@ export const RunTimeline = (): React.ReactNode => {
     return (
       <section className="space-y-3">
         <h2 className="text-lg font-semibold tracking-tight">Timeline</h2>
-        <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+        <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
           No events recorded yet.
         </div>
       </section>
@@ -61,32 +61,32 @@ export const RunTimeline = (): React.ReactNode => {
         {run.events.map((event) => (
           <div
             key={event.id}
-            className="rounded-lg border bg-card p-3"
+            className="min-w-0 rounded-xl border bg-card p-3"
             data-testid={`event-${event.type}`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 {eventIcon(event.type)}
                 <Badge variant="outline">{eventLabel(event.type)}</Badge>
                 {event.name ? (
-                  <span className="font-mono text-sm font-medium">
+                  <span className="font-mono text-sm break-all font-medium">
                     {event.name}
                   </span>
                 ) : null}
               </div>
               <time
-                className="text-xs text-muted-foreground"
+                className="shrink-0 text-xs tabular-nums text-muted-foreground"
                 dateTime={new Date(event.createdAt).toISOString()}
                 title={new Date(event.createdAt).toUTCString()}
               >
                 {formatDateTime(event.createdAt)}
               </time>
             </div>
-            <details className="mt-2 group">
-              <summary className="cursor-pointer text-xs font-medium text-muted-foreground hover:text-foreground">
+            <details className="group mt-2">
+              <summary className="cursor-pointer rounded-sm text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70">
                 Payload JSON
               </summary>
-              <pre className="mt-2 max-h-80 overflow-auto rounded-md bg-muted p-3 text-xs">
+              <pre className="mt-2 max-h-80 max-w-full overflow-auto rounded-lg border bg-muted p-3 font-mono text-xs">
                 {JSON.stringify(event.payload ?? {}, null, 2)}
               </pre>
             </details>

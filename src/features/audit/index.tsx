@@ -6,7 +6,7 @@ import { AuditContextProvider } from "./context";
 export const AuditPage = (): React.ReactNode => {
   return (
     <AuditContextProvider>
-      <div className="space-y-6">
+      <div className="space-y-5">
         <AuditHeader />
         <AuditFilter />
         <AuditTable />

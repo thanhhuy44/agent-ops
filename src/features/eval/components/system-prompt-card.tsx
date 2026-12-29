@@ -24,7 +24,7 @@ export const SystemPromptCard = (): React.ReactNode => {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <pre className="max-h-60 overflow-auto whitespace-pre-wrap rounded-md bg-muted p-3 font-mono text-xs">
+        <pre className="max-h-60 max-w-full overflow-auto whitespace-pre-wrap break-words rounded-lg border bg-muted p-3 font-mono text-xs">
           {suite.systemPrompt || "No system prompt set."}
         </pre>
       </CardContent>

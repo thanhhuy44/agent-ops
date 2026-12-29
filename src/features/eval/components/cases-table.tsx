@@ -84,7 +84,7 @@ export const CasesTable = (): React.ReactNode => {
         </div>
       </div>
 
-      <div className="rounded-md border bg-card">
+      <div className="overflow-hidden rounded-xl border bg-card">
         <Table>
           <TableHeader>
             <TableRow>

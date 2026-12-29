@@ -68,12 +68,12 @@ export const AgentConfirmModal = (): React.ReactNode => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4"
       role="dialog"
       aria-modal="true"
       aria-label={config.title}
     >
-      <Card className="w-full max-w-sm">
+      <Card className="max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto">
         <CardHeader>
           <CardTitle>{config.title}</CardTitle>
           <CardDescription>{config.description}</CardDescription>

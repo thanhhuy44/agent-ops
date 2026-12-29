@@ -10,16 +10,16 @@ export const SuiteDetailView = (): React.ReactNode => {
   if (suiteQuery.isLoading && !suiteQuery.data) {
     return (
       <div className="space-y-4">
-        <div className="h-8 w-64 animate-pulse rounded bg-muted" />
-        <div className="h-32 animate-pulse rounded-lg border bg-muted/50" />
-        <div className="h-48 animate-pulse rounded-lg border bg-muted/50" />
+        <div className="h-8 w-64 animate-pulse rounded-lg bg-muted" />
+        <div className="h-32 animate-pulse rounded-xl border bg-muted/50" />
+        <div className="h-48 animate-pulse rounded-xl border bg-muted/50" />
       </div>
     );
   }
 
   if (suiteQuery.isError && !suiteQuery.data) {
     return (
-      <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-6 text-center text-destructive">
+      <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-6 text-center text-destructive">
         <p className="font-medium">Failed to load eval suite.</p>
         <p className="mt-1 text-sm opacity-80">
           {suiteQuery.error?.message ?? "Please try refreshing the page."}
@@ -29,7 +29,7 @@ export const SuiteDetailView = (): React.ReactNode => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <SuiteDetailHeader />
       <SystemPromptCard />
       <CasesTable />

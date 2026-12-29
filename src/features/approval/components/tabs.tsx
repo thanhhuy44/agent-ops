@@ -27,7 +27,7 @@ export const ApprovalTabs = (): React.ReactNode => {
 
   return (
     <div
-      className="flex items-center gap-2"
+      className="flex w-fit items-center gap-1 rounded-lg border bg-muted/40 p-1"
       role="tablist"
       aria-label="Approval views"
     >

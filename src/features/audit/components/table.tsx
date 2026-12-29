@@ -51,7 +51,7 @@ export const AuditTable = (): React.ReactNode => {
 
   if (isError) {
     return (
-      <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-6 text-center text-destructive">
+      <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-6 text-center text-destructive">
         <p className="font-medium">Failed to load audit log.</p>
         <p className="mt-1 text-sm opacity-80">
           Please try refreshing the page.
@@ -62,7 +62,7 @@ export const AuditTable = (): React.ReactNode => {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-md border bg-card">
+      <div className="overflow-hidden rounded-xl border bg-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -97,17 +97,21 @@ export const AuditTable = (): React.ReactNode => {
             ) : (
               entries.map((entry) => (
                 <TableRow key={entry.id}>
-                  <TableCell className="text-sm text-muted-foreground">
+                  <TableCell className="text-sm tabular-nums text-muted-foreground">
                     {formatDateTime(entry.createdAt)}
                   </TableCell>
-                  <TableCell className="text-sm">{actorLabel(entry)}</TableCell>
+                  <TableCell className="max-w-xs whitespace-normal break-words text-sm">
+                    {actorLabel(entry)}
+                  </TableCell>
                   <TableCell>
-                    <code className="text-xs">{entry.action}</code>
+                    <code className="whitespace-normal break-all font-mono text-xs">
+                      {entry.action}
+                    </code>
                   </TableCell>
                   <TableCell className="text-sm">
                     <span>{entry.targetType}</span>
                     {entry.targetId ? (
-                      <span className="block font-mono text-xs text-muted-foreground">
+                      <span className="block break-all font-mono text-xs text-muted-foreground">
                         {entry.targetId}
                       </span>
                     ) : null}
@@ -117,10 +121,10 @@ export const AuditTable = (): React.ReactNode => {
                       <span className="text-xs text-muted-foreground">—</span>
                     ) : (
                       <details>
-                        <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground">
+                        <summary className="cursor-pointer rounded-sm text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70">
                           View JSON
                         </summary>
-                        <pre className="mt-1 max-h-48 max-w-md overflow-auto rounded bg-muted p-2 text-xs">
+                        <pre className="mt-1 max-h-48 max-w-md overflow-auto rounded-lg border bg-muted p-2 font-mono text-xs">
                           {JSON.stringify(entry.metadata, null, 2)}
                         </pre>
                       </details>

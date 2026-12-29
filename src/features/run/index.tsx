@@ -6,7 +6,7 @@ import { RunContextProvider } from "./context";
 export const RunsPage = (): React.ReactNode => {
   return (
     <RunContextProvider>
-      <div className="space-y-6">
+      <div className="space-y-5">
         <RunHeader />
         <RunFilter />
         <RunTable />

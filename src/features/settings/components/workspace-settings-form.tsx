@@ -58,7 +58,7 @@ export const WorkspaceSettingsForm = (): React.ReactNode => {
 
   if (workspaceQuery.isError && !workspace) {
     return (
-      <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-6 text-center text-destructive">
+      <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-6 text-center text-destructive">
         <p className="font-medium">Failed to load workspace settings.</p>
       </div>
     );
@@ -75,9 +75,9 @@ export const WorkspaceSettingsForm = (): React.ReactNode => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {!canManage ? (
-        <div className="rounded-lg border p-4 text-sm text-muted-foreground">
+        <div className="rounded-xl border p-4 text-sm text-muted-foreground">
           Only workspace owners and admins can rename this workspace.
         </div>
       ) : null}
@@ -114,7 +114,7 @@ export const WorkspaceSettingsForm = (): React.ReactNode => {
                   <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     Workspace ID
                   </dt>
-                  <dd className="mt-1 break-all font-mono text-xs">
+                  <dd className="mt-1 font-mono text-xs break-all">
                     {workspace.id}
                   </dd>
                 </div>
@@ -122,8 +122,8 @@ export const WorkspaceSettingsForm = (): React.ReactNode => {
                   <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     Slug
                   </dt>
-                  <dd className="mt-1 flex items-center gap-2">
-                    <code className="rounded bg-muted px-1.5 py-0.5 text-xs">
+                  <dd className="mt-1 flex flex-wrap items-center gap-2">
+                    <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs break-all">
                       {workspace.slug}
                     </code>
                     <Badge variant="outline" className="capitalize">

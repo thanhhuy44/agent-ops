@@ -9,7 +9,7 @@ import { UpsertAgentModal } from "./modals/upsert";
 export const AgentsPage = (): React.ReactNode => {
   return (
     <AgentContextProvider>
-      <div className="space-y-6">
+      <div className="space-y-5">
         <AgentHeader />
         <AgentFilter />
         <AgentTable />

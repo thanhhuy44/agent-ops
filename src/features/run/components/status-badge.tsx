@@ -10,13 +10,13 @@ export const RunStatusBadge = ({
   switch (status) {
     case "running":
       return (
-        <Badge className="bg-blue-600/15 text-blue-700 dark:bg-blue-400/20 dark:text-blue-400">
+        <Badge className="bg-blue-600/10 text-blue-800 dark:bg-blue-400/10 dark:text-blue-300">
           Running
         </Badge>
       );
     case "succeeded":
       return (
-        <Badge className="bg-emerald-600/15 text-emerald-700 dark:bg-emerald-400/20 dark:text-emerald-400">
+        <Badge className="bg-emerald-600/10 text-emerald-800 dark:bg-emerald-400/10 dark:text-emerald-400">
           Succeeded
         </Badge>
       );

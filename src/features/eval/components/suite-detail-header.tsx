@@ -19,15 +19,15 @@ export const SuiteDetailHeader = (): React.ReactNode => {
       <Link
         to="/w/$workspaceSlug/evals"
         params={{ workspaceSlug }}
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        className="inline-flex w-fit items-center gap-1 rounded-sm text-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
       >
         <ArrowLeftIcon className="size-4" aria-hidden="true" />
         Back to evals
       </Link>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-1">
+        <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight">
+            <h1 className="text-2xl font-semibold tracking-tight break-words">
               {suite.name}
             </h1>
             {suite.baseline ? (
@@ -38,7 +38,7 @@ export const SuiteDetailHeader = (): React.ReactNode => {
               <Badge variant="secondary">No baseline set</Badge>
             )}
           </div>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm break-words text-muted-foreground">
             {suite.description || "No description"}
           </p>
         </div>
@@ -46,6 +46,7 @@ export const SuiteDetailHeader = (): React.ReactNode => {
           type="button"
           variant="outline"
           size="sm"
+          className="w-fit shrink-0"
           onClick={() => setAction("edit-suite")}
         >
           <Edit2Icon className="size-4" aria-hidden="true" />

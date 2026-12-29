@@ -23,7 +23,7 @@ const RunStatusBadge = ({
 }): React.ReactNode => {
   if (status === "completed") {
     return (
-      <Badge className="bg-emerald-600/15 text-emerald-700 dark:bg-emerald-400/20 dark:text-emerald-400">
+      <Badge className="bg-emerald-600/10 text-emerald-800 dark:bg-emerald-400/10 dark:text-emerald-400">
         Completed
       </Badge>
     );
@@ -32,7 +32,7 @@ const RunStatusBadge = ({
     return <Badge variant="destructive">Failed</Badge>;
   }
   return (
-    <Badge className="bg-blue-600/15 text-blue-700 dark:bg-blue-400/20 dark:text-blue-400">
+    <Badge className="bg-blue-600/10 text-blue-800 dark:bg-blue-400/10 dark:text-blue-300">
       Running
     </Badge>
   );
@@ -66,11 +66,11 @@ export const RunsHistory = (): React.ReactNode => {
       <h2 className="text-lg font-semibold tracking-tight">Runs history</h2>
 
       {isError ? (
-        <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-4 text-sm text-destructive">
+        <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-4 text-sm text-destructive">
           Failed to load eval runs.
         </div>
       ) : (
-        <div className="rounded-md border bg-card">
+        <div className="overflow-hidden rounded-xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -125,7 +125,7 @@ export const RunsHistory = (): React.ReactNode => {
                   );
                   return (
                     <TableRow key={run.id}>
-                      <TableCell className="text-sm text-muted-foreground">
+                      <TableCell className="text-sm tabular-nums text-muted-foreground">
                         {formatDateTime(run.startedAt)}
                       </TableCell>
                       <TableCell>
@@ -139,7 +139,7 @@ export const RunsHistory = (): React.ReactNode => {
                           ? "—"
                           : formatDeltaPp(comparison.deltaPp)}
                       </TableCell>
-                      <TableCell className="text-xs text-muted-foreground">
+                      <TableCell className="max-w-[14rem] whitespace-normal break-words text-xs text-muted-foreground">
                         {run.provider}
                         {run.model ? ` · ${run.model}` : ""}
                       </TableCell>
@@ -148,7 +148,7 @@ export const RunsHistory = (): React.ReactNode => {
                           {comparison.label === "Regression" ? (
                             <Badge variant="destructive">Regression</Badge>
                           ) : comparison.label === "Improved" ? (
-                            <Badge className="bg-emerald-600/15 text-emerald-700 dark:bg-emerald-400/20 dark:text-emerald-400">
+                            <Badge className="bg-emerald-600/10 text-emerald-800 dark:bg-emerald-400/10 dark:text-emerald-400">
                               Improved
                             </Badge>
                           ) : comparison.label === "Matches baseline" ? (
@@ -166,7 +166,7 @@ export const RunsHistory = (): React.ReactNode => {
                               workspaceSlug,
                               evalRunId: run.id,
                             }}
-                            className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+                            className="rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
                           >
                             View
                           </Link>

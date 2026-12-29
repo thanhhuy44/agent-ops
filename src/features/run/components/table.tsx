@@ -42,7 +42,7 @@ export const RunTable = (): React.ReactNode => {
 
   if (isError) {
     return (
-      <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-6 text-center text-destructive">
+      <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-6 text-center text-destructive">
         <p className="font-medium">Failed to load runs.</p>
         <p className="mt-1 text-sm opacity-80">
           Please try refreshing the page.
@@ -53,7 +53,7 @@ export const RunTable = (): React.ReactNode => {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-md border bg-card">
+      <div className="overflow-hidden rounded-xl border bg-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -96,9 +96,9 @@ export const RunTable = (): React.ReactNode => {
                         workspaceSlug,
                         runId: run.id,
                       }}
-                      className="flex flex-col gap-1 hover:underline"
+                      className="flex flex-col gap-1 rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
                     >
-                      <span className="font-medium">
+                      <span className="break-all font-medium">
                         {run.externalId ?? run.id.slice(0, 8)}
                       </span>
                       <span>
@@ -107,17 +107,17 @@ export const RunTable = (): React.ReactNode => {
                     </Link>
                   </TableCell>
                   <TableCell className="text-sm">{run.agentName}</TableCell>
-                  <TableCell className="text-sm text-muted-foreground">
+                  <TableCell className="text-sm tabular-nums text-muted-foreground">
                     {formatDateTime(run.startedAt)}
                   </TableCell>
-                  <TableCell className="text-sm text-muted-foreground">
+                  <TableCell className="text-sm tabular-nums text-muted-foreground">
                     {formatDuration(run.startedAt, run.finishedAt)}
                   </TableCell>
-                  <TableCell className="text-right text-sm">
+                  <TableCell className="text-right text-sm tabular-nums">
                     {formatTokens(run.inputTokens)} /{" "}
                     {formatTokens(run.outputTokens)}
                   </TableCell>
-                  <TableCell className="text-right text-sm">
+                  <TableCell className="text-right text-sm tabular-nums">
                     {formatCost(run.costMicroUsd)}
                   </TableCell>
                 </TableRow>

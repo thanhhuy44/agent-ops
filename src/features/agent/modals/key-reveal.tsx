@@ -44,12 +44,12 @@ export const ApiKeyRevealModal = (): React.ReactNode => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4"
       role="dialog"
       aria-modal="true"
       aria-label="API key"
     >
-      <Card className="w-full max-w-lg">
+      <Card className="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto">
         <CardHeader>
           <div className="flex items-center gap-2">
             <KeyRoundIcon className="size-4" aria-hidden="true" />
@@ -63,7 +63,7 @@ export const ApiKeyRevealModal = (): React.ReactNode => {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex items-start gap-2 rounded-md border bg-muted/40 p-3">
+          <div className="flex items-start gap-2 rounded-lg border bg-muted/40 p-3">
             <code
               data-testid="revealed-api-key"
               className="min-w-0 flex-1 break-all font-mono text-sm"

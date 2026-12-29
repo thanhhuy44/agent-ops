@@ -5,7 +5,7 @@ import { SettingsContextProvider } from "./context";
 export const SettingsPage = (): React.ReactNode => {
   return (
     <SettingsContextProvider>
-      <div className="space-y-6">
+      <div className="space-y-5">
         <SettingsHeader />
         <WorkspaceSettingsForm />
       </div>

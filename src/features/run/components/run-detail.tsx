@@ -34,7 +34,7 @@ export const UsageCards = ({
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {cards.map((card) => (
-        <div key={card.label} className="rounded-lg border bg-card p-4">
+        <div key={card.label} className="rounded-xl border bg-card p-4">
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
             {card.label}
           </p>
@@ -60,20 +60,20 @@ export const RunDetailHeader = (): React.ReactNode => {
       <Link
         to="/w/$workspaceSlug/runs"
         params={{ workspaceSlug }}
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        className="inline-flex w-fit items-center gap-1 rounded-sm text-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
       >
         <ArrowLeftIcon className="size-4" aria-hidden="true" />
         Back to runs
       </Link>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-1">
+        <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight">
+            <h1 className="text-2xl font-semibold tracking-tight break-all">
               {run.externalId ?? `Run ${run.id.slice(0, 8)}`}
             </h1>
             <RunStatusBadge status={run.status} />
           </div>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm break-words text-muted-foreground">
             Agent{" "}
             <span className="font-medium text-foreground">{run.agentName}</span>{" "}
             · started {formatDateTime(run.startedAt)}
@@ -81,11 +81,13 @@ export const RunDetailHeader = (): React.ReactNode => {
               ? ` · finished ${formatDateTime(run.finishedAt)}`
               : ""}
           </p>
-          <p className="font-mono text-xs text-muted-foreground">{run.id}</p>
+          <p className="font-mono text-xs break-all text-muted-foreground">
+            {run.id}
+          </p>
         </div>
       </div>
       {run.error ? (
-        <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-4 text-sm text-destructive">
+        <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-4 text-sm text-destructive">
           <p className="font-medium">Run error</p>
           <p className="mt-1 whitespace-pre-wrap">{run.error}</p>
         </div>

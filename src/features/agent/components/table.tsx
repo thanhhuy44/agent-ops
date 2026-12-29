@@ -31,7 +31,7 @@ const KeyStatusBadge = ({ agent }: { agent: AgentItem }): React.ReactNode => {
     return <Badge variant="destructive">Revoked</Badge>;
   }
   return (
-    <Badge className="bg-emerald-600/15 text-emerald-700 dark:bg-emerald-400/20 dark:text-emerald-400">
+    <Badge className="bg-emerald-600/10 text-emerald-800 dark:bg-emerald-400/10 dark:text-emerald-400">
       Active
     </Badge>
   );
@@ -59,7 +59,7 @@ export const AgentTable = (): React.ReactNode => {
 
   if (isError) {
     return (
-      <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-6 text-center text-destructive">
+      <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-6 text-center text-destructive">
         <p className="font-medium">Failed to load agents.</p>
         <p className="mt-1 text-sm opacity-80">
           Please try refreshing the page.
@@ -70,7 +70,7 @@ export const AgentTable = (): React.ReactNode => {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-md border bg-card">
+      <div className="overflow-hidden rounded-xl border bg-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -129,7 +129,7 @@ export const AgentTable = (): React.ReactNode => {
                     <div className="flex flex-wrap items-center gap-2">
                       <KeyStatusBadge agent={agent} />
                       {agent.key ? (
-                        <code className="rounded bg-muted px-1.5 py-0.5 text-xs">
+                        <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs">
                           {agent.key.keyPrefix}…
                         </code>
                       ) : null}
@@ -255,4 +255,3 @@ export const AgentTable = (): React.ReactNode => {
     </div>
   );
 };
-

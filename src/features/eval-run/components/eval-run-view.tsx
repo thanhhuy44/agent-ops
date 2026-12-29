@@ -24,10 +24,14 @@ import {
   useEvalRunContext,
 } from "../context";
 
-const StatusBadge = ({ status }: { status: EvalRunRow["status"] }) => {
+const StatusBadge = ({
+  status,
+}: {
+  status: EvalRunRow["status"];
+}): React.ReactNode => {
   if (status === "completed") {
     return (
-      <Badge className="bg-emerald-600/15 text-emerald-700 dark:bg-emerald-400/20 dark:text-emerald-400">
+      <Badge className="bg-emerald-600/10 text-emerald-800 dark:bg-emerald-400/10 dark:text-emerald-400">
         Completed
       </Badge>
     );
@@ -36,15 +40,19 @@ const StatusBadge = ({ status }: { status: EvalRunRow["status"] }) => {
     return <Badge variant="destructive">Failed</Badge>;
   }
   return (
-    <Badge className="bg-blue-600/15 text-blue-700 dark:bg-blue-400/20 dark:text-blue-400">
+    <Badge className="bg-blue-600/10 text-blue-800 dark:bg-blue-400/10 dark:text-blue-300">
       Running
     </Badge>
   );
 };
 
-const ResultStatusBadge = ({ status }: { status: EvalResultRow["status"] }) => {
+const ResultStatusBadge = ({
+  status,
+}: {
+  status: EvalResultRow["status"];
+}): React.ReactNode => {
   return status === "pass" ? (
-    <Badge className="bg-emerald-600/15 text-emerald-700 dark:bg-emerald-400/20 dark:text-emerald-400">
+    <Badge className="bg-emerald-600/10 text-emerald-800 dark:bg-emerald-400/10 dark:text-emerald-400">
       Pass
     </Badge>
   ) : (
@@ -59,16 +67,16 @@ export const EvalRunView = (): React.ReactNode => {
   if (runQuery.isLoading && !data) {
     return (
       <div className="space-y-4">
-        <div className="h-8 w-64 animate-pulse rounded bg-muted" />
-        <div className="h-24 animate-pulse rounded-lg border bg-muted/50" />
-        <div className="h-56 animate-pulse rounded-lg border bg-muted/50" />
+        <div className="h-8 w-64 animate-pulse rounded-lg bg-muted" />
+        <div className="h-24 animate-pulse rounded-xl border bg-muted/50" />
+        <div className="h-56 animate-pulse rounded-xl border bg-muted/50" />
       </div>
     );
   }
 
   if (runQuery.isError && !data) {
     return (
-      <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-6 text-center text-destructive">
+      <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-6 text-center text-destructive">
         <p className="font-medium">Failed to load eval run.</p>
         <p className="mt-1 text-sm opacity-80">
           {runQuery.error?.message ?? "Please try refreshing the page."}
@@ -103,26 +111,26 @@ export const EvalRunView = (): React.ReactNode => {
     run.isBaseline || run.status !== "completed" || baselineMutation.isPending;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <Link
         to="/w/$workspaceSlug/evals/$suiteId"
         params={{ workspaceSlug, suiteId: run.suiteId }}
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        className="inline-flex w-fit items-center gap-1 rounded-sm text-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
       >
         <ArrowLeftIcon className="size-4" aria-hidden="true" />
         Back to {run.suiteName}
       </Link>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-1">
+      <div className="flex flex-row flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight">
+            <h1 className="text-2xl font-semibold tracking-tight break-words">
               Eval run · {run.suiteName}
             </h1>
             <StatusBadge status={run.status} />
             {run.isBaseline ? <Badge variant="outline">Baseline</Badge> : null}
           </div>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm break-words text-muted-foreground">
             {run.provider}
             {run.model ? ` · ${run.model}` : ""} · started{" "}
             {formatDateTime(run.startedAt)}
@@ -130,9 +138,11 @@ export const EvalRunView = (): React.ReactNode => {
               ? ` · finished ${formatDateTime(run.finishedAt)}`
               : ""}
           </p>
-          <p className="font-mono text-xs text-muted-foreground">{run.id}</p>
+          <p className="font-mono text-xs break-all text-muted-foreground">
+            {run.id}
+          </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-3">
           <div className="text-right">
             <p className="text-2xl font-semibold tabular-nums">
               {run.passCount}/{run.total}
@@ -158,7 +168,7 @@ export const EvalRunView = (): React.ReactNode => {
       {comparison.regression ? (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-destructive"
+          className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-destructive"
         >
           <AlertTriangleIcon className="mt-0.5 size-5" aria-hidden="true" />
           <div>
@@ -174,28 +184,28 @@ export const EvalRunView = (): React.ReactNode => {
           </div>
         </div>
       ) : comparison.improved ? (
-        <div className="flex items-center gap-2 rounded-lg border border-emerald-600/30 bg-emerald-600/10 p-4 text-emerald-700 dark:text-emerald-400">
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-600/20 bg-emerald-600/10 p-4 text-emerald-800 dark:border-emerald-400/20 dark:bg-emerald-400/10 dark:text-emerald-400">
           <CheckCircle2Icon className="size-5" aria-hidden="true" />
           <p className="font-semibold">
             Improved by {formatDeltaPp(comparison.deltaPp)} vs baseline
           </p>
         </div>
       ) : comparison.matches ? (
-        <div className="rounded-lg border bg-muted/40 p-4 text-sm">
+        <div className="rounded-xl border bg-muted/40 p-4 text-sm">
           <span className="font-medium">Matches baseline</span>{" "}
           <span className="text-muted-foreground">
             ({formatDeltaPp(comparison.deltaPp)})
           </span>
         </div>
       ) : comparison.label === "No baseline set" ? (
-        <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+        <div className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
           No baseline set for this suite. Set this completed run as the baseline
           to compare future runs.
         </div>
       ) : null}
 
       {run.error ? (
-        <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-4 text-sm text-destructive">
+        <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-4 text-sm text-destructive">
           <p className="font-medium">Run error</p>
           <p className="mt-1 whitespace-pre-wrap">{run.error}</p>
         </div>
@@ -203,7 +213,7 @@ export const EvalRunView = (): React.ReactNode => {
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold tracking-tight">Results</h2>
-        <div className="rounded-md border bg-card">
+        <div className="overflow-hidden rounded-xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -230,18 +240,20 @@ export const EvalRunView = (): React.ReactNode => {
                 results.map((result) => (
                   <TableRow key={result.id}>
                     <TableCell>
-                      <p className="font-medium">{result.caseName}</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="font-medium break-words">
+                        {result.caseName}
+                      </p>
+                      <p className="font-mono text-xs text-muted-foreground">
                         {result.grader}
                       </p>
                     </TableCell>
                     <TableCell>
-                      <pre className="max-h-40 max-w-xs overflow-auto whitespace-pre-wrap rounded bg-muted p-2 font-mono text-xs">
+                      <pre className="max-h-40 max-w-xs overflow-auto whitespace-pre-wrap break-words rounded-lg border bg-muted p-2 font-mono text-xs">
                         {result.input}
                       </pre>
                     </TableCell>
                     <TableCell>
-                      <pre className="max-h-40 max-w-xs overflow-auto whitespace-pre-wrap rounded bg-muted p-2 font-mono text-xs">
+                      <pre className="max-h-40 max-w-xs overflow-auto whitespace-pre-wrap break-words rounded-lg border bg-muted p-2 font-mono text-xs">
                         {result.expected}
                       </pre>
                     </TableCell>
@@ -249,7 +261,7 @@ export const EvalRunView = (): React.ReactNode => {
                       {result.actualOutput === null ? (
                         <span className="text-muted-foreground">—</span>
                       ) : (
-                        <pre className="max-h-40 max-w-xs overflow-auto whitespace-pre-wrap rounded bg-muted p-2 font-mono text-xs">
+                        <pre className="max-h-40 max-w-xs overflow-auto whitespace-pre-wrap break-words rounded-lg border bg-muted p-2 font-mono text-xs">
                           {result.actualOutput}
                         </pre>
                       )}
@@ -257,7 +269,7 @@ export const EvalRunView = (): React.ReactNode => {
                     <TableCell>
                       <ResultStatusBadge status={result.status} />
                     </TableCell>
-                    <TableCell className="max-w-xs text-xs text-muted-foreground">
+                    <TableCell className="max-w-xs whitespace-normal break-words text-xs text-muted-foreground">
                       {result.reason ?? "—"}
                     </TableCell>
                     <TableCell className="text-right text-sm tabular-nums text-muted-foreground">

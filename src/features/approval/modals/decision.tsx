@@ -81,12 +81,12 @@ export const DecisionModal = (): React.ReactNode => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4"
       role="dialog"
       aria-modal="true"
       aria-label={isApprove ? "Approve tool call" : "Reject tool call"}
     >
-      <Card className="relative w-full max-w-lg">
+      <Card className="relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto">
         <Button
           type="button"
           variant="ghost"
@@ -112,15 +112,15 @@ export const DecisionModal = (): React.ReactNode => {
           <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
             <CardContent className="space-y-4">
               <div className="space-y-1">
-                <p className="font-mono text-sm font-medium">
+                <p className="break-all font-mono text-sm font-medium">
                   {selectedApproval.toolName}
                 </p>
                 {selectedApproval.summary ? (
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm break-words text-muted-foreground">
                     {selectedApproval.summary}
                   </p>
                 ) : null}
-                <pre className="max-h-48 overflow-auto rounded-md bg-muted p-3 text-xs">
+                <pre className="max-h-48 max-w-full overflow-auto rounded-lg border bg-muted p-3 font-mono text-xs">
                   {JSON.stringify(selectedApproval.arguments ?? {}, null, 2)}
                 </pre>
               </div>

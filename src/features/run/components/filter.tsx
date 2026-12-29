@@ -85,8 +85,8 @@ export const RunFilter = (): React.ReactNode => {
   );
 
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-      <div className="relative w-full max-w-sm">
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+      <div className="relative w-full sm:max-w-sm">
         <SearchIcon
           className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
@@ -105,7 +105,10 @@ export const RunFilter = (): React.ReactNode => {
         value={searchParams.status ?? "all"}
         onValueChange={handleStatusChange}
       >
-        <SelectTrigger aria-label="Filter by status" className="w-[150px]">
+        <SelectTrigger
+          aria-label="Filter by status"
+          className="w-full sm:w-[150px]"
+        >
           <SelectValue placeholder="All statuses" />
         </SelectTrigger>
         <SelectContent>
@@ -120,7 +123,10 @@ export const RunFilter = (): React.ReactNode => {
         value={searchParams.agentId ?? "all"}
         onValueChange={handleAgentChange}
       >
-        <SelectTrigger aria-label="Filter by agent" className="w-[170px]">
+        <SelectTrigger
+          aria-label="Filter by agent"
+          className="w-full sm:w-[170px]"
+        >
           <SelectValue placeholder="All agents" />
         </SelectTrigger>
         <SelectContent>
@@ -139,7 +145,7 @@ export const RunFilter = (): React.ReactNode => {
           variant="ghost"
           size="sm"
           onClick={handleClear}
-          className="h-8 px-2 text-muted-foreground hover:text-foreground"
+          className="w-fit text-muted-foreground hover:text-foreground"
         >
           <XIcon className="size-4" aria-hidden="true" />
           Reset

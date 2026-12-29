@@ -46,7 +46,7 @@ export const MembersTable = (): React.ReactNode => {
 
   if (isError) {
     return (
-      <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-6 text-center text-destructive">
+      <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-6 text-center text-destructive">
         <p className="font-medium">Failed to load members.</p>
         <p className="mt-1 text-sm opacity-80">
           Please try refreshing the page.
@@ -56,7 +56,7 @@ export const MembersTable = (): React.ReactNode => {
   }
 
   return (
-    <div className="rounded-md border bg-card">
+    <div className="overflow-hidden rounded-xl border bg-card">
       <Table>
         <TableHeader>
           <TableRow>
@@ -90,7 +90,7 @@ export const MembersTable = (): React.ReactNode => {
               <TableRow key={member.userId}>
                 <TableCell>
                   <p className="font-medium">{member.name}</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="break-all text-xs text-muted-foreground">
                     {member.email}
                   </p>
                 </TableCell>
@@ -101,7 +101,7 @@ export const MembersTable = (): React.ReactNode => {
                     {roleLabel(member.role)}
                   </Badge>
                 </TableCell>
-                <TableCell className="text-sm text-muted-foreground">
+                <TableCell className="text-sm tabular-nums text-muted-foreground">
                   {formatDate(member.createdAt)}
                 </TableCell>
                 <TableCell className="text-right">

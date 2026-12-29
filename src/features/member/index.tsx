@@ -9,7 +9,7 @@ import { RemoveMemberModal } from "./modals/remove-member";
 export const MembersPage = (): React.ReactNode => {
   return (
     <MemberContextProvider>
-      <div className="space-y-6">
+      <div className="space-y-5">
         <MemberHeader />
         <MembersTable />
         <InvitesSection />

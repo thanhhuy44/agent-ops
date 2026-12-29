@@ -7,7 +7,7 @@ import { DecisionModal } from "./modals/decision";
 export const ApprovalsPage = (): React.ReactNode => {
   return (
     <ApprovalContextProvider>
-      <div className="space-y-6">
+      <div className="space-y-5">
         <ApprovalHeader />
         <ApprovalTabs />
         <ApprovalTable />

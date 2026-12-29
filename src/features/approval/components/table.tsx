@@ -28,7 +28,7 @@ const StatusBadge = ({
   switch (status) {
     case "approved":
       return (
-        <Badge className="bg-emerald-600/15 text-emerald-700 dark:bg-emerald-400/20 dark:text-emerald-400">
+        <Badge className="bg-emerald-600/10 text-emerald-800 dark:bg-emerald-400/10 dark:text-emerald-400">
           Approved
         </Badge>
       );
@@ -38,7 +38,7 @@ const StatusBadge = ({
       return <Badge variant="secondary">Expired</Badge>;
     default:
       return (
-        <Badge className="bg-amber-600/15 text-amber-700 dark:bg-amber-400/20 dark:text-amber-400">
+        <Badge className="bg-amber-600/10 text-amber-800 dark:bg-amber-400/10 dark:text-amber-300">
           Pending
         </Badge>
       );
@@ -52,10 +52,10 @@ const ArgumentsBlock = ({
 }): React.ReactNode => {
   return (
     <details className="mt-1">
-      <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground">
+      <summary className="cursor-pointer rounded-sm text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70">
         Arguments JSON
       </summary>
-      <pre className="mt-1 max-h-48 max-w-md overflow-auto rounded bg-muted p-2 text-xs">
+      <pre className="mt-1 max-h-48 max-w-md overflow-auto rounded-lg border bg-muted p-2 font-mono text-xs">
         {JSON.stringify(approval.arguments ?? {}, null, 2)}
       </pre>
     </details>
@@ -91,7 +91,7 @@ export const ApprovalTable = (): React.ReactNode => {
 
   if (isError) {
     return (
-      <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-6 text-center text-destructive">
+      <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-6 text-center text-destructive">
         <p className="font-medium">Failed to load approvals.</p>
         <p className="mt-1 text-sm opacity-80">
           Please try refreshing the page.
@@ -104,7 +104,7 @@ export const ApprovalTable = (): React.ReactNode => {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-md border bg-card">
+      <div className="overflow-hidden rounded-xl border bg-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -149,10 +149,10 @@ export const ApprovalTable = (): React.ReactNode => {
               items.map((approval) => (
                 <TableRow key={approval.id}>
                   <TableCell>
-                    <p className="font-mono text-sm font-medium">
+                    <p className="max-w-xs whitespace-normal break-all font-mono text-sm font-medium">
                       {approval.toolName}
                     </p>
-                    <p className="max-w-xs text-xs text-muted-foreground">
+                    <p className="max-w-xs whitespace-normal break-words text-xs text-muted-foreground">
                       {approval.summary ?? "No summary"}
                     </p>
                     <ArgumentsBlock approval={approval} />
@@ -164,7 +164,7 @@ export const ApprovalTable = (): React.ReactNode => {
                         workspaceSlug,
                         runId: approval.runId,
                       }}
-                      className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+                      className="rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
                     >
                       {approval.runExternalId ?? approval.runId.slice(0, 8)}
                     </Link>
@@ -172,12 +172,12 @@ export const ApprovalTable = (): React.ReactNode => {
                       {approval.agentName}
                     </p>
                   </TableCell>
-                  <TableCell className="text-sm text-muted-foreground">
+                  <TableCell className="text-sm tabular-nums text-muted-foreground">
                     {formatDateTime(approval.requestedAt)}
                   </TableCell>
                   {tab === "pending" ? (
                     <>
-                      <TableCell className="text-sm text-muted-foreground">
+                      <TableCell className="text-sm tabular-nums text-muted-foreground">
                         {formatDateTime(approval.expiresAt)}
                       </TableCell>
                       <TableCell className="text-right">
@@ -219,13 +219,13 @@ export const ApprovalTable = (): React.ReactNode => {
                         <p className="text-sm">
                           {approval.deciderName ?? "System"}
                         </p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-xs tabular-nums text-muted-foreground">
                           {approval.decidedAt
                             ? formatDateTime(approval.decidedAt)
                             : "—"}
                         </p>
                         {approval.decisionReason ? (
-                          <p className="mt-1 max-w-xs text-xs text-muted-foreground">
+                          <p className="mt-1 max-w-xs whitespace-normal break-words text-xs text-muted-foreground">
                             “{approval.decisionReason}”
                           </p>
                         ) : null}

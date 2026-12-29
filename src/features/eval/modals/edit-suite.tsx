@@ -91,12 +91,12 @@ export const EditSuiteModal = (): React.ReactNode => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Edit eval suite"
     >
-      <Card className="relative max-h-[90vh] w-full max-w-lg overflow-auto">
+      <Card className="relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto">
         <Button
           type="button"
           variant="ghost"

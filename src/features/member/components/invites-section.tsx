@@ -32,11 +32,11 @@ export const InvitesSection = (): React.ReactNode => {
         </p>
       </div>
       {isError ? (
-        <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-4 text-sm text-destructive">
+        <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-4 text-sm text-destructive">
           Failed to load invites.
         </div>
       ) : (
-        <div className="rounded-md border bg-card">
+        <div className="overflow-hidden rounded-xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -73,7 +73,7 @@ export const InvitesSection = (): React.ReactNode => {
                   <TableRow key={invite.id}>
                     <TableCell className="capitalize">{invite.role}</TableCell>
                     <TableCell>
-                      <div className="flex items-center gap-2 text-sm">
+                      <div className="flex flex-wrap items-center gap-2 text-sm tabular-nums">
                         {formatDateTime(invite.expiresAt)}
                         {invite.expired ? (
                           <Badge variant="secondary">Expired</Badge>
@@ -82,11 +82,11 @@ export const InvitesSection = (): React.ReactNode => {
                     </TableCell>
                     <TableCell>
                       <p className="text-sm">{invite.creatorName}</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="break-all text-xs text-muted-foreground">
                         {invite.creatorEmail}
                       </p>
                     </TableCell>
-                    <TableCell className="text-sm text-muted-foreground">
+                    <TableCell className="text-sm tabular-nums text-muted-foreground">
                       {formatDateTime(invite.createdAt)}
                     </TableCell>
                     {canManage ? (

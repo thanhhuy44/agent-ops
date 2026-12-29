@@ -43,7 +43,7 @@ export const EvalTable = (): React.ReactNode => {
 
   if (isError) {
     return (
-      <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-6 text-center text-destructive">
+      <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-6 text-center text-destructive">
         <p className="font-medium">Failed to load eval suites.</p>
         <p className="mt-1 text-sm opacity-80">
           Please try refreshing the page.
@@ -54,7 +54,7 @@ export const EvalTable = (): React.ReactNode => {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-md border bg-card">
+      <div className="overflow-hidden rounded-xl border bg-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -102,11 +102,11 @@ export const EvalTable = (): React.ReactNode => {
                     <Link
                       to="/w/$workspaceSlug/evals/$suiteId"
                       params={{ workspaceSlug, suiteId: suite.id }}
-                      className="font-medium hover:underline"
+                      className="rounded-sm font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
                     >
                       {suite.name}
                     </Link>
-                    <p className="max-w-sm truncate text-xs text-muted-foreground">
+                    <p className="max-w-sm whitespace-normal break-words text-xs text-muted-foreground">
                       {suite.description || "No description"}
                     </p>
                   </TableCell>
@@ -116,7 +116,7 @@ export const EvalTable = (): React.ReactNode => {
                   <TableCell className="max-w-xs truncate text-xs text-muted-foreground">
                     {suite.systemPrompt || "—"}
                   </TableCell>
-                  <TableCell className="text-sm text-muted-foreground">
+                  <TableCell className="text-sm tabular-nums text-muted-foreground">
                     {formatDateTime(suite.updatedAt)}
                   </TableCell>
                   <TableCell className="text-right">

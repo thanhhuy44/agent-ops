@@ -44,8 +44,8 @@ export const AgentFilter = (): React.ReactNode => {
   };
 
   return (
-    <div className="flex items-center gap-2">
-      <div className="relative w-full max-w-sm">
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+      <div className="relative w-full sm:max-w-sm">
         <SearchIcon
           className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
@@ -65,7 +65,7 @@ export const AgentFilter = (): React.ReactNode => {
           variant="ghost"
           size="sm"
           onClick={handleClear}
-          className="h-8 px-2 text-muted-foreground hover:text-foreground"
+          className="w-fit text-muted-foreground hover:text-foreground"
         >
           <XIcon className="size-4" aria-hidden="true" />
           Reset

@@ -29,12 +29,12 @@ export const RemoveMemberModal = (): React.ReactNode => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Remove member"
     >
-      <Card className="w-full max-w-sm">
+      <Card className="max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto">
         <CardHeader>
           <CardTitle>Remove member</CardTitle>
           <CardDescription>
