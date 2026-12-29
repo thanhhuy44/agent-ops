@@ -26,7 +26,7 @@ export const RecentRuns = (): React.ReactNode => {
         <Link
           to="/w/$workspaceSlug/runs"
           params={{ workspaceSlug }}
-          className="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+          className="inline-flex items-center gap-1 rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
         >
           View all runs
           <ArrowRightIcon className="size-3.5" aria-hidden="true" />
@@ -34,11 +34,11 @@ export const RecentRuns = (): React.ReactNode => {
       </div>
 
       {isError ? (
-        <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-4 text-sm text-destructive">
+        <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-4 text-sm text-destructive">
           Failed to load recent runs.
         </div>
       ) : (
-        <div className="rounded-md border bg-card">
+        <div className="overflow-hidden rounded-xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -76,7 +76,7 @@ export const RecentRuns = (): React.ReactNode => {
                       <Link
                         to="/w/$workspaceSlug/runs/$runId"
                         params={{ workspaceSlug, runId: run.id }}
-                        className="flex items-center gap-2 font-medium hover:underline"
+                        className="flex items-center gap-2 rounded-sm font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
                       >
                         {run.externalId ?? run.id.slice(0, 8)}
                         <RunStatusBadge status={run.status} />

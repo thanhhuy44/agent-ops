@@ -3,6 +3,7 @@ import {
   ClipboardCheckIcon,
   FlaskConicalIcon,
   RadioTowerIcon,
+  ShieldCheckIcon,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -30,40 +31,51 @@ const FEATURES = [
 
 const Home = (): React.ReactNode => {
   return (
-    <main className="mx-auto flex min-h-screen max-w-5xl flex-col justify-center gap-12 px-6 py-16">
-      <section className="max-w-2xl space-y-5">
-        <p className="text-sm font-medium tracking-wide text-muted-foreground">
-          Agent Ops Console
-        </p>
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-          The human control plane for AI agents
-        </h1>
-        <p className="text-lg text-muted-foreground">
-          Agents report runs and tool calls, operators approve risky actions,
-          and eval suites flag regressions against a baseline.
-        </p>
-        <div className="flex flex-wrap items-center gap-3">
-          <Button render={<Link to="/login" />}>Sign in</Button>
-          <Button variant="outline" render={<Link to="/login" />}>
-            Open live demo
-          </Button>
-        </div>
-      </section>
+    <main className="min-h-screen bg-background">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-12 px-4 py-8 sm:gap-16 sm:px-6 sm:py-16 lg:gap-20 lg:px-8 lg:py-24">
+        <section className="max-w-3xl space-y-6">
+          <p className="inline-flex items-center gap-2 text-sm font-medium tracking-wide text-muted-foreground">
+            <ShieldCheckIcon
+              className="size-4 text-primary"
+              aria-hidden="true"
+            />
+            Agent Ops Console
+          </p>
+          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+            The human control plane for AI agents
+          </h1>
+          <p className="max-w-2xl text-lg text-muted-foreground">
+            Agents report runs and tool calls, operators approve risky actions,
+            and eval suites flag regressions against a baseline.
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button render={<Link to="/login" />}>Sign in</Button>
+            <Button variant="outline" render={<Link to="/login" />}>
+              Open live demo
+            </Button>
+          </div>
+        </section>
 
-      <section className="grid gap-4 sm:grid-cols-3">
-        {FEATURES.map((feature) => {
-          const Icon = feature.icon;
-          return (
-            <div key={feature.title} className="rounded-xl border p-5">
-              <Icon className="size-5" aria-hidden="true" />
-              <h2 className="mt-3 font-semibold">{feature.title}</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {feature.description}
-              </p>
-            </div>
-          );
-        })}
-      </section>
+        <section className="grid gap-4 sm:grid-cols-3 sm:gap-6">
+          {FEATURES.map((feature) => {
+            const Icon = feature.icon;
+            return (
+              <div
+                key={feature.title}
+                className="rounded-xl border bg-card p-5 transition-colors hover:border-primary/30"
+              >
+                <span className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <Icon className="size-5" aria-hidden="true" />
+                </span>
+                <h2 className="mt-4 font-semibold">{feature.title}</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {feature.description}
+                </p>
+              </div>
+            );
+          })}
+        </section>
+      </div>
     </main>
   );
 };

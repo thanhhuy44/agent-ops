@@ -21,21 +21,20 @@ export const OverviewCards = (): React.ReactNode => {
   const pendingLoading = pendingCountQuery.isLoading;
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <Link
         to="/w/$workspaceSlug/runs"
         params={{ workspaceSlug }}
         search={{ status: "running" }}
-        className="rounded-xl border bg-card p-4 transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="rounded-xl border bg-card p-4 transition-colors hover:border-primary/30 hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
       >
         <div className="flex items-center justify-between">
           <p className="text-sm font-medium text-muted-foreground">
             Running runs
           </p>
-          <ActivityIcon
-            className="size-4 text-muted-foreground"
-            aria-hidden="true"
-          />
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <ActivityIcon className="size-4" aria-hidden="true" />
+          </span>
         </div>
         <p className="mt-2 text-2xl font-semibold tabular-nums">
           {statsLoading
@@ -52,16 +51,15 @@ export const OverviewCards = (): React.ReactNode => {
       <Link
         to="/w/$workspaceSlug/approvals"
         params={{ workspaceSlug }}
-        className="rounded-xl border bg-card p-4 transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="rounded-xl border bg-card p-4 transition-colors hover:border-primary/30 hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
       >
         <div className="flex items-center justify-between">
           <p className="text-sm font-medium text-muted-foreground">
             Pending approvals
           </p>
-          <ClipboardCheckIcon
-            className="size-4 text-muted-foreground"
-            aria-hidden="true"
-          />
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <ClipboardCheckIcon className="size-4" aria-hidden="true" />
+          </span>
         </div>
         <p className="mt-2 text-2xl font-semibold tabular-nums">
           {pendingLoading
@@ -79,16 +77,15 @@ export const OverviewCards = (): React.ReactNode => {
         to="/w/$workspaceSlug/runs"
         params={{ workspaceSlug }}
         search={{ status: "failed" }}
-        className="rounded-xl border bg-card p-4 transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="rounded-xl border bg-card p-4 transition-colors hover:border-primary/30 hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
       >
         <div className="flex items-center justify-between">
           <p className="text-sm font-medium text-muted-foreground">
             Failed runs (24h)
           </p>
-          <AlertTriangleIcon
-            className="size-4 text-muted-foreground"
-            aria-hidden="true"
-          />
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <AlertTriangleIcon className="size-4" aria-hidden="true" />
+          </span>
         </div>
         <p className="mt-2 text-2xl font-semibold tabular-nums">
           {statsLoading
@@ -103,16 +100,15 @@ export const OverviewCards = (): React.ReactNode => {
       <Link
         to="/w/$workspaceSlug/evals"
         params={{ workspaceSlug }}
-        className="rounded-xl border bg-card p-4 transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="rounded-xl border bg-card p-4 transition-colors hover:border-primary/30 hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
       >
         <div className="flex items-center justify-between">
           <p className="text-sm font-medium text-muted-foreground">
             Latest eval pass rate
           </p>
-          <FlaskConicalIcon
-            className="size-4 text-muted-foreground"
-            aria-hidden="true"
-          />
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <FlaskConicalIcon className="size-4" aria-hidden="true" />
+          </span>
         </div>
         <p className="mt-2 text-2xl font-semibold tabular-nums">
           {latestEvalLoading

@@ -67,7 +67,7 @@ export const WorkspaceNav = (): React.ReactNode => {
   return (
     <nav
       aria-label="Workspace navigation"
-      className="flex gap-1 overflow-x-auto md:flex-col md:overflow-visible"
+      className="flex gap-1 overflow-x-auto p-0.5 md:flex-col md:overflow-visible"
     >
       {NAV_ITEMS.map((item) => {
         const Icon = item.icon;
@@ -79,8 +79,9 @@ export const WorkspaceNav = (): React.ReactNode => {
             params={{ workspaceSlug: workspace.slug }}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex shrink-0 items-center gap-2 rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              active && "bg-muted font-medium text-foreground",
+              "flex shrink-0 items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+              active &&
+                "bg-sidebar-accent font-medium text-sidebar-accent-foreground",
             )}
           >
             <Icon className="size-4" aria-hidden="true" />
@@ -88,7 +89,7 @@ export const WorkspaceNav = (): React.ReactNode => {
             {item.label === "Approvals" && pendingCount > 0 ? (
               <span
                 aria-label={`${pendingCount} pending approvals`}
-                className="ml-auto rounded-full bg-primary px-1.5 py-0.5 text-xs font-medium text-primary-foreground"
+                className="ml-auto shrink-0 rounded-full bg-primary px-1.5 py-0.5 text-xs font-medium text-primary-foreground tabular-nums"
               >
                 {pendingCount}
               </span>

@@ -37,7 +37,7 @@ export const WorkspaceSwitcher = (): React.ReactNode => {
   };
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex min-w-0 flex-1 items-center gap-1">
       <Select value={workspace.slug} onValueChange={handleChange}>
         <SelectTrigger
           aria-label="Switch workspace"
